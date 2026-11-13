@@ -53,5 +53,7 @@ class DatabaseSeeder extends Seeder
                 $lavadora
             );
         }
+
+        $this->call(EmpleadoSeeder::class);
     }
 }

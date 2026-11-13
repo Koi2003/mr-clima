@@ -1,8 +1,9 @@
 | Task | Status | Notes |
 |---|---|---|
-| 1. Explore project context | done | Módulo de vacaciones/ausencias sobre el sistema de fichajes actual |
-| 2. Ask clarifying questions | done | Alineación completa en /grill-me |
-| 3. Propose 2-3 approaches | done | Seleccionado: Laravel /fichar + PWA + APK Capacitor + Cuadrante /admin |
-| 4. Present design | done | 5 pantallas maquetadas y aprobadas en FigCraft |
-| 5. Write design doc | done | docs/plans/2026-11-13-control-horario-fichajes-design.md redactado y commiteado |
-| 6. Transition to implementation | in_progress | Redactando plan de implementación con writing-plans en docs/plans/2026-11-13-control-horario-fichajes-plan.md |
+| Tarea 1: Migraciones y Modelos | done | Creados 5 migraciones, 5 modelos Eloquent, seeder y tests en verde (32/32 tests pasan) |
+| Tarea 2: API de Fichaje y Lógica Backend | not_started | Endpoints de login, estado actual y registro con GPS |
+| Tarea 3: Pantalla Móvil /fichar | not_started | Blade + Tailwind 4 con biometría, PIN y cronómetro |
+| Tarea 4: Cuadrante de Taller en /admin | not_started | Vista mensual con los 4 técnicos y marcaje de vacaciones |
+| Tarea 5: Generación de PDF y Excel Oficial | not_started | Informe mensual para Inspección de Trabajo y Gestoría |
+| Tarea 6: Tarea Programada de Olvidos (22:00) | not_started | Comando Artisan para cerrar jornadas sin salida |
+| Tarea 7: PWA y Empaquetado APK | not_started | Manifest y configuración de Capacitor para Android |
