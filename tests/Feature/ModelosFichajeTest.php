@@ -53,7 +53,10 @@ class ModelosFichajeTest extends TestCase
         $this->assertNull(Empleado::porToken(null));
 
         $empleado->registrarCredencialBiometrica('cred-webauthn-123');
-        $this->assertSame('cred-webauthn-123', $empleado->fresh()->webauthn_credential_id);
+        $empleado->refresh();
+        $this->assertSame(hash('sha256', 'cred-webauthn-123'), $empleado->webauthn_credential_id);
+        $this->assertTrue($empleado->verificarCredencialBiometrica('cred-webauthn-123'));
+        $this->assertFalse($empleado->verificarCredencialBiometrica('cred-falsa'));
     }
 
     public function test_recalcular_minutos_calcula_pausas_y_trabajo_neto(): void

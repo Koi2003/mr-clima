@@ -84,8 +84,17 @@ class Empleado extends Model
 
     public function registrarCredencialBiometrica(string $credentialId): void
     {
-        $this->webauthn_credential_id = $credentialId;
+        $this->webauthn_credential_id = hash('sha256', $credentialId);
         $this->save();
+    }
+
+    public function verificarCredencialBiometrica(string $credentialId): bool
+    {
+        if (! $this->webauthn_credential_id || $credentialId === '') {
+            return false;
+        }
+
+        return hash_equals($this->webauthn_credential_id, hash('sha256', $credentialId));
     }
 
     public function jornadas(): HasMany

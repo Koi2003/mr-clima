@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\SolicitudAdminController;
 use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContactoController;
+use App\Http\Controllers\Api\FichajeApiController;
 use App\Http\Controllers\Api\ReservaController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,28 @@ Route::middleware('throttle:10,1')->group(function (): void {
 
 Route::post('/admin/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1'); // Freno a fuerza bruta.
+
+/*
+|--------------------------------------------------------------------------
+| Control horario móvil (empleados)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('fichajes')->group(function (): void {
+    Route::get('/empleados', [FichajeApiController::class, 'empleados'])
+        ->middleware('throttle:30,1');
+
+    Route::middleware('throttle:5,1')->group(function (): void {
+        Route::post('/login', [FichajeApiController::class, 'login']);
+        Route::post('/biometria/login', [FichajeApiController::class, 'loginBiometria']);
+    });
+
+    Route::middleware('throttle:30,1')->group(function (): void {
+        Route::get('/estado', [FichajeApiController::class, 'estado']);
+        Route::post('/', [FichajeApiController::class, 'store']);
+        Route::post('/biometria/registrar', [FichajeApiController::class, 'registrarBiometria']);
+        Route::post('/logout', [FichajeApiController::class, 'logout']);
+    });
+});
 
 /*
 |--------------------------------------------------------------------------
