@@ -22,7 +22,7 @@ return new class extends Migration
             $table->text('notas_admin')->nullable();
             $table->timestamps();
 
-            $table->index(['empleado_id', 'fecha']);
+            $table->unique(['empleado_id', 'fecha']);
         });
     }
 

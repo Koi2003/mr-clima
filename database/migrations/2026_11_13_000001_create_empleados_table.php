@@ -18,7 +18,8 @@ return new class extends Migration
             $table->string('telefono', 25)->nullable();
             $table->string('puesto', 100)->default('Técnico');
             $table->string('pin_hash');
-            $table->string('api_token', 80)->unique()->nullable();
+            $table->string('api_token', 64)->unique()->nullable();
+            $table->string('webauthn_credential_id', 255)->nullable();
             $table->unsignedSmallInteger('dias_vacaciones_anuales')->default(30);
             $table->boolean('activo')->default(true);
             $table->timestamps();

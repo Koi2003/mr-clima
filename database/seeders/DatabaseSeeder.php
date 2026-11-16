@@ -54,6 +54,8 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        $this->call(EmpleadoSeeder::class);
+        if (app()->environment('local', 'testing')) {
+            $this->call(EmpleadoSeeder::class);
+        }
     }
 }

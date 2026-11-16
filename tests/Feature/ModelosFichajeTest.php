@@ -6,10 +6,9 @@ namespace Tests\Feature;
 
 use App\Models\AuditoriaFichaje;
 use App\Models\Empleado;
-use App\Models\Fichaje;
-use App\Models\Jornada;
 use App\Models\User;
 use App\Models\VacacionAusencia;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +16,7 @@ class ModelosFichajeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_crea_empleado_y_valida_pin_correctamente(): void
+    public function test_crea_empleado_valida_pin_y_protege_credenciales(): void
     {
         $empleado = Empleado::create([
             'nombre' => 'Juan',
@@ -26,6 +25,9 @@ class ModelosFichajeTest extends TestCase
             'telefono' => '685949486',
             'puesto' => 'Técnico Climatización Ruta 1',
             'pin' => '1234',
+            'pin_hash' => 'intento_masivo_hash',
+            'api_token' => 'intento_masivo_token',
+            'webauthn_credential_id' => 'intento_masivo_credencial',
             'dias_vacaciones_anuales' => 30,
             'activo' => true,
         ]);
@@ -34,9 +36,27 @@ class ModelosFichajeTest extends TestCase
         $this->assertTrue($empleado->verificarPin('1234'));
         $this->assertFalse($empleado->verificarPin('0000'));
         $this->assertNotEquals('1234', $empleado->pin_hash);
+        $this->assertNotEquals('intento_masivo_hash', $empleado->pin_hash);
+        $this->assertNull($empleado->api_token);
+        $this->assertNull($empleado->webauthn_credential_id);
+
+        // El token en claro devuelto debe almacenarse hasheado con SHA-256 en BD.
+        $plainToken = $empleado->generarApiToken();
+        $empleado->refresh();
+        $this->assertNotSame($plainToken, $empleado->api_token);
+        $this->assertSame(hash('sha256', $plainToken), $empleado->api_token);
+
+        $encontrado = Empleado::porToken($plainToken);
+        $this->assertNotNull($encontrado);
+        $this->assertSame($empleado->id, $encontrado->id);
+        $this->assertNull(Empleado::porToken('token-invalido'));
+        $this->assertNull(Empleado::porToken(null));
+
+        $empleado->registrarCredencialBiometrica('cred-webauthn-123');
+        $this->assertSame('cred-webauthn-123', $empleado->fresh()->webauthn_credential_id);
     }
 
-    public function test_registra_jornada_con_fichajes_y_calcula_minutos(): void
+    public function test_recalcular_minutos_calcula_pausas_y_trabajo_neto(): void
     {
         $empleado = Empleado::create([
             'nombre' => 'Pedro',
@@ -48,45 +68,144 @@ class ModelosFichajeTest extends TestCase
         $jornada = $empleado->jornadas()->create([
             'fecha' => '2026-11-13',
             'hora_entrada' => '08:00:00',
-            'estado' => 'en_curso',
-        ]);
-
-        $fichajeEntrada = $jornada->fichajes()->create([
-            'empleado_id' => $empleado->id,
-            'tipo' => 'entrada',
-            'fecha_hora_servidor' => '2026-11-13 08:00:00',
-            'latitud' => 38.077200,
-            'longitud' => -0.793100,
-            'precision_gps' => 4.5,
-            'gps_estado' => 'ok',
-            'origen' => 'app_movil',
-        ]);
-
-        $this->assertCount(1, $jornada->fichajes);
-        $this->assertEquals($empleado->id, $fichajeEntrada->empleado->id);
-
-        $jornada->fichajes()->create([
-            'empleado_id' => $empleado->id,
-            'tipo' => 'salida',
-            'fecha_hora_servidor' => '2026-11-13 16:30:00',
-            'gps_estado' => 'ok',
-            'origen' => 'app_movil',
-        ]);
-
-        $jornada->update([
             'hora_salida' => '16:30:00',
-            'minutos_pausa' => 30,
-            'minutos_trabajados' => (8 * 60 + 30) - 30,
             'estado' => 'completada',
         ]);
 
+        $jornada->fichajes()->createMany([
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'entrada',
+                'fecha_hora_servidor' => '2026-11-13 08:00:00',
+                'latitud' => 38.077200,
+                'longitud' => -0.793100,
+                'precision_gps' => 4.5,
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'pausa_inicio',
+                'fecha_hora_servidor' => '2026-11-13 14:00:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'pausa_fin',
+                'fecha_hora_servidor' => '2026-11-13 14:30:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'salida',
+                'fecha_hora_servidor' => '2026-11-13 16:30:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+        ]);
+
+        $jornada->recalcularMinutos();
         $jornada->refresh();
-        $this->assertCount(2, $jornada->fichajes);
-        $this->assertEquals(480, $jornada->minutos_trabajados);
-        $this->assertEquals('completada', $jornada->estado);
+
+        $this->assertCount(4, $jornada->fichajes);
+        $this->assertSame(30, $jornada->minutos_pausa);
+        $this->assertSame(480, $jornada->minutos_trabajados);
     }
 
-    public function test_registra_vacaciones_y_ausencias_vinculadas(): void
+    public function test_recalcular_minutos_cierra_pausa_abierta_en_salida(): void
+    {
+        $empleado = Empleado::create([
+            'nombre' => 'Luis',
+            'apellidos' => 'Martínez',
+            'dni' => '48999888Z',
+            'pin' => '2468',
+        ]);
+
+        $jornada = $empleado->jornadas()->create([
+            'fecha' => '2026-11-13',
+            'hora_entrada' => '08:00:00',
+            'hora_salida' => '15:00:00',
+            'estado' => 'completada',
+        ]);
+
+        $jornada->fichajes()->createMany([
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'entrada',
+                'fecha_hora_servidor' => '2026-11-13 08:00:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'pausa_inicio',
+                'fecha_hora_servidor' => '2026-11-13 14:00:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+            [
+                'empleado_id' => $empleado->id,
+                'tipo' => 'salida',
+                'fecha_hora_servidor' => '2026-11-13 15:00:00',
+                'gps_estado' => 'ok',
+                'origen' => 'app_movil',
+            ],
+        ]);
+
+        $jornada->recalcularMinutos();
+        $jornada->refresh();
+
+        $this->assertSame(60, $jornada->minutos_pausa);
+        $this->assertSame(360, $jornada->minutos_trabajados);
+    }
+
+    public function test_recalcular_minutos_devuelve_cero_si_horas_invertidas(): void
+    {
+        $empleado = Empleado::create([
+            'nombre' => 'Carlos',
+            'apellidos' => 'Sánchez',
+            'dni' => '48777666X',
+            'pin' => '1357',
+        ]);
+
+        $jornada = $empleado->jornadas()->create([
+            'fecha' => '2026-11-13',
+            'hora_entrada' => '16:00:00',
+            'hora_salida' => '08:00:00',
+            'estado' => 'completada',
+        ]);
+
+        $jornada->recalcularMinutos();
+        $this->assertSame(0, $jornada->fresh()->minutos_trabajados);
+    }
+
+    public function test_impide_dos_jornadas_en_el_mismo_dia_para_un_empleado(): void
+    {
+        $empleado = Empleado::create([
+            'nombre' => 'Elena',
+            'apellidos' => 'López',
+            'dni' => '48555444M',
+            'pin' => '1111',
+        ]);
+
+        $empleado->jornadas()->create([
+            'fecha' => '2026-11-13',
+            'hora_entrada' => '08:00:00',
+            'estado' => 'en_curso',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        $empleado->jornadas()->create([
+            'fecha' => '2026-11-13',
+            'hora_entrada' => '08:05:00',
+            'estado' => 'en_curso',
+        ]);
+    }
+
+    public function test_registra_vacaciones_y_consulta_en_fecha(): void
     {
         $empleado = Empleado::create([
             'nombre' => 'Manuel',
@@ -106,7 +225,9 @@ class ModelosFichajeTest extends TestCase
         ]);
 
         $this->assertCount(1, $empleado->vacaciones);
-        $this->assertEquals('Manuel', $vacacion->empleado->nombre);
+        $this->assertSame('Manuel', $vacacion->empleado->nombre);
+        $this->assertNotNull($empleado->vacacionEnFecha('2026-08-15'));
+        $this->assertNull($empleado->vacacionEnFecha('2026-09-01'));
     }
 
     public function test_registra_auditoria_de_modificaciones(): void
@@ -141,6 +262,6 @@ class ModelosFichajeTest extends TestCase
         ]);
 
         $this->assertCount(1, $jornada->auditorias);
-        $this->assertEquals('admin_test@misterclima.es', $auditoria->admin->email);
+        $this->assertSame('admin_test@misterclima.es', $auditoria->admin->email);
     }
 }

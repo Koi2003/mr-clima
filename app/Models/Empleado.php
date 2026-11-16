@@ -16,6 +16,11 @@ class Empleado extends Model
 
     protected $table = 'empleados';
 
+    /*
+     | Las credenciales derivadas (pin_hash, api_token, webauthn_credential_id)
+     | quedan fuera de $fillable a propósito para evitar asignación masiva;
+     | se gestionan únicamente mediante sus métodos de dominio.
+     */
     protected $fillable = [
         'nombre',
         'apellidos',
@@ -23,8 +28,6 @@ class Empleado extends Model
         'telefono',
         'puesto',
         'pin',
-        'pin_hash',
-        'api_token',
         'dias_vacaciones_anuales',
         'activo',
     ];
@@ -32,6 +35,7 @@ class Empleado extends Model
     protected $hidden = [
         'pin_hash',
         'api_token',
+        'webauthn_credential_id',
     ];
 
     protected function casts(): array
@@ -52,11 +56,36 @@ class Empleado extends Model
         return Hash::check($pin, $this->pin_hash);
     }
 
+    /**
+     * Genera un token aleatorio en claro para el móvil y almacena solo su hash SHA-256.
+     */
     public function generarApiToken(): string
     {
-        $token = Str::random(60);
-        $this->update(['api_token' => $token]);
-        return $token;
+        $plainToken = Str::random(60);
+        $this->api_token = hash('sha256', $plainToken);
+        $this->save();
+
+        return $plainToken;
+    }
+
+    /**
+     * Busca un empleado activo comparando el hash SHA-256 del token Bearer.
+     */
+    public static function porToken(?string $plainToken): ?self
+    {
+        if (! $plainToken) {
+            return null;
+        }
+
+        return static::where('api_token', hash('sha256', $plainToken))
+            ->where('activo', true)
+            ->first();
+    }
+
+    public function registrarCredencialBiometrica(string $credentialId): void
+    {
+        $this->webauthn_credential_id = $credentialId;
+        $this->save();
     }
 
     public function jornadas(): HasMany
