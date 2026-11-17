@@ -133,6 +133,7 @@
                 <button class="mc-tab active" data-tab="solicitudes"><i class="fa-solid fa-clipboard-list"></i> Solicitudes Técnicas</button>
                 <button class="mc-tab" data-tab="pedidos" onclick="loadAdminPedidos()"><i class="fa-solid fa-cart-check"></i> Pedidos Cobrados / Envíos</button>
                 <button class="mc-tab" data-tab="inventario"><i class="fa-solid fa-boxes-stacked"></i> Inventario de Productos</button>
+                <button class="mc-tab" data-tab="horario"><i class="fa-solid fa-user-clock"></i> Control Horario</button>
             </div>
 
             <!-- TAB: SOLICITUDES -->
@@ -306,10 +307,243 @@
                 <div class="mc-pagination" id="productos-paginacion"></div>
             </div>
 
+            <!-- TAB: CONTROL HORARIO Y VACACIONES -->
+            <div class="mc-tab-content" id="tab-horario" style="display:none">
+                <div class="mc-horario-toolbar">
+                    <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
+                        <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" id="horario-mes-prev" aria-label="Mes anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <h2 id="horario-mes-titulo" style="font-size:1.25rem;min-width:170px;text-align:center">Mes</h2>
+                        <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" id="horario-mes-next" aria-label="Mes siguiente">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="mc-horario-actions">
+                        <button type="button" class="mc-btn mc-btn-primary mc-btn-sm" id="btn-abrir-ausencia">
+                            <i class="fa-solid fa-calendar-plus"></i> Apuntar Ausencia
+                        </button>
+                        <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" id="btn-abrir-empleados">
+                            <i class="fa-solid fa-users-gear"></i> Gestionar Empleados
+                        </button>
+                        <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" id="btn-abrir-carteles-qr">
+                            <i class="fa-solid fa-qrcode"></i> Carteles QR
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alertas de jornadas olvidadas / pendientes de revisión -->
+                <div id="horario-alertas-revision" class="mc-alert-card" hidden>
+                    <h3 style="font-size:1rem;color:var(--mc-text);margin-bottom:.5rem">
+                        <i class="fa-solid fa-triangle-exclamation" style="color:var(--mc-warning)"></i> Jornadas pendientes de revisión (sin cierre)
+                    </h3>
+                    <div id="horario-alertas-lista" style="display:flex;flex-direction:column;gap:.5rem"></div>
+                </div>
+
+                <!-- Bloque 1: Hoy en vivo -->
+                <div class="mc-contact-card" style="margin-bottom:1.5rem;box-shadow:none;border:1px solid var(--mc-border)">
+                    <h3 style="font-size:1.05rem;margin-bottom:.85rem"><i class="fa-solid fa-clock"></i> Hoy en vivo</h3>
+                    <div tabindex="0" role="region" aria-label="Estado de fichajes de hoy" class="mc-table-wrap">
+                        <table class="mc-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Empleado</th>
+                                    <th scope="col">Estado Hoy</th>
+                                    <th scope="col">Entrada / Salida</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="horario-hoy-tbody">
+                                <tr><td colspan="4" style="text-align:center;color:var(--mc-text-muted)">Cargando estado de hoy...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Bloque 2: Cuadrante mensual (días 1 al 31) -->
+                <div class="mc-contact-card" style="margin-bottom:1.5rem;box-shadow:none;border:1px solid var(--mc-border)">
+                    <h3 style="font-size:1.05rem;margin-bottom:.75rem"><i class="fa-solid fa-calendar-days"></i> Cuadrante mensual del personal</h3>
+                    <div class="mc-cuadrante-legend">
+                        <span><i class="mc-legend-dot mc-dia-completada"></i> Jornada</span>
+                        <span><i class="mc-legend-dot mc-dia-vacaciones"></i> Vacaciones (V)</span>
+                        <span><i class="mc-legend-dot mc-dia-baja_medica"></i> Baja médica (B)</span>
+                        <span><i class="mc-legend-dot mc-dia-asuntos_propios"></i> Asuntos propios (A)</span>
+                        <span><i class="mc-legend-dot mc-dia-pendiente_revision"></i> Revisar (!)</span>
+                    </div>
+
+                    <div tabindex="0" role="region" aria-labelledby="cuadrante-caption" class="mc-cuadrante-wrap">
+                        <table class="mc-cuadrante-table" id="horario-cuadrante-tabla">
+                            <caption id="cuadrante-caption" class="mc-visually-hidden">Cuadrante mensual de jornadas y vacaciones</caption>
+                            <thead id="horario-cuadrante-thead"></thead>
+                            <tbody id="horario-cuadrante-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="horario-ausencias-mes" style="margin-top:1.25rem"></div>
+                </div>
+            </div>
+
         </div>
 
     </div>
 </main>
+
+<!-- DIALOGO: APUNTAR AUSENCIA / VACACIONES -->
+<dialog id="dialog-admin-ausencia" class="mc-dialog mc-dialog-wide" aria-labelledby="dialog-ausencia-titulo">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 id="dialog-ausencia-titulo" style="font-size:1.15rem">Apuntar vacaciones o ausencia</h2>
+        <button type="button" class="mc-modal-close" data-close-dialog="dialog-admin-ausencia" aria-label="Cerrar">&times;</button>
+    </div>
+    <form id="form-admin-ausencia">
+        <div class="mc-form-row" style="margin-bottom:.85rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="ausencia-empleado">Empleado *</label>
+                <select class="mc-select" id="ausencia-empleado" name="empleado_id" required autofocus></select>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="ausencia-tipo">Tipo *</label>
+                <select class="mc-select" id="ausencia-tipo" name="tipo" required>
+                    <option value="vacaciones">Vacaciones</option>
+                    <option value="baja_medica">Baja médica</option>
+                    <option value="asuntos_propios">Asuntos propios</option>
+                </select>
+            </div>
+        </div>
+        <div class="mc-form-row" style="margin-bottom:.85rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="ausencia-inicio">Desde fecha *</label>
+                <input class="mc-input" type="date" id="ausencia-inicio" name="fecha_inicio" required>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="ausencia-fin">Hasta fecha *</label>
+                <input class="mc-input" type="date" id="ausencia-fin" name="fecha_fin" required>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="ausencia-dias">Días computados</label>
+                <input class="mc-input" type="number" id="ausencia-dias" name="dias_computados" min="1" max="60" placeholder="Auto">
+            </div>
+        </div>
+        <div class="mc-form-group" style="margin-bottom:1.15rem">
+            <label class="mc-label" for="ausencia-motivo">Notas internas (opcional)</label>
+            <input class="mc-input" type="text" id="ausencia-motivo" name="motivo" maxlength="255" placeholder="Ej: Quincena de agosto">
+        </div>
+        <div style="display:flex;gap:.65rem;justify-content:flex-end">
+            <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" data-close-dialog="dialog-admin-ausencia">Cancelar</button>
+            <button type="submit" class="mc-btn mc-btn-primary mc-btn-sm">Guardar en cuadrante</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- DIALOGO: CORREGIR JORNADA (AUDITORÍA LEGAL) -->
+<dialog id="dialog-admin-corregir" class="mc-dialog mc-dialog-wide" aria-labelledby="dialog-corregir-titulo">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 id="dialog-corregir-titulo" style="font-size:1.15rem">Corregir jornada (Registro auditado)</h2>
+        <button type="button" class="mc-modal-close" data-close-dialog="dialog-admin-corregir" aria-label="Cerrar">&times;</button>
+    </div>
+    <p id="corregir-resumen" style="font-size:.88rem;color:var(--mc-text-secondary);margin-bottom:1rem"></p>
+    <form id="form-admin-corregir">
+        <input type="hidden" id="corregir-jornada-id" name="jornada_id">
+        <div class="mc-form-row" style="margin-bottom:.85rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="corregir-entrada">Hora entrada *</label>
+                <input class="mc-input" type="time" id="corregir-entrada" name="hora_entrada" required autofocus>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="corregir-salida">Hora salida *</label>
+                <input class="mc-input" type="time" id="corregir-salida" name="hora_salida" required>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="corregir-pausa">Minutos pausa *</label>
+                <input class="mc-input" type="number" id="corregir-pausa" name="minutos_pausa" min="0" max="480" value="0" required>
+            </div>
+        </div>
+        <div class="mc-form-group" style="margin-bottom:1.15rem">
+            <label class="mc-label" for="corregir-motivo">Motivo legal del ajuste *</label>
+            <input class="mc-input" type="text" id="corregir-motivo" name="motivo_justificacion" minlength="5" maxlength="500" required placeholder="Ej: Olvidó fichar salida al cerrar la tienda">
+        </div>
+        <div style="display:flex;gap:.65rem;justify-content:flex-end">
+            <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" data-close-dialog="dialog-admin-corregir">Cancelar</button>
+            <button type="submit" class="mc-btn mc-btn-primary mc-btn-sm">Guardar ajuste</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- DIALOGO: GESTIONAR EMPLEADOS (CRUD + HORARIOS + PIN) -->
+<dialog id="dialog-admin-empleados" class="mc-dialog mc-dialog-wide" aria-labelledby="dialog-empleados-titulo">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 id="dialog-empleados-titulo" style="font-size:1.15rem">Plantilla de empleados</h2>
+        <button type="button" class="mc-modal-close" data-close-dialog="dialog-admin-empleados" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div tabindex="0" role="region" aria-label="Listado de empleados" class="mc-table-wrap" style="margin-bottom:1.25rem;border:1px solid var(--mc-border);border-radius:var(--mc-radius)">
+        <table class="mc-table" style="font-size:.82rem">
+            <thead>
+                <tr>
+                    <th scope="col">Nombre / DNI</th>
+                    <th scope="col">Puesto</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="admin-empleados-tbody"></tbody>
+        </table>
+    </div>
+
+    <form id="form-admin-empleado" style="padding-top:1rem;border-top:1px solid var(--mc-border)">
+        <input type="hidden" id="emp-id" name="id">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+            <h3 id="emp-form-titulo" style="font-size:.98rem">Nuevo empleado</h3>
+            <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" id="btn-emp-reset-form" hidden>Nuevo</button>
+        </div>
+        <div class="mc-form-row" style="margin-bottom:.75rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-nombre">Nombre *</label>
+                <input class="mc-input" type="text" id="emp-nombre" name="nombre" required autofocus>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-apellidos">Apellidos *</label>
+                <input class="mc-input" type="text" id="emp-apellidos" name="apellidos" required>
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-dni">DNI / NIE *</label>
+                <input class="mc-input" type="text" id="emp-dni" name="dni" required>
+            </div>
+        </div>
+        <div class="mc-form-row" style="margin-bottom:.75rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-puesto">Puesto *</label>
+                <input class="mc-input" type="text" id="emp-puesto" name="puesto" required placeholder="Ej: Tienda / Taller / Ruta">
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-telefono">Teléfono</label>
+                <input class="mc-input" type="text" id="emp-telefono" name="telefono">
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-pin">PIN (4-6 dígitos) <span id="emp-pin-hint">*</span></label>
+                <input class="mc-input" type="password" inputmode="numeric" pattern="\d{4,6}" id="emp-pin" name="pin" minlength="4" maxlength="6" placeholder="1234">
+            </div>
+        </div>
+        <div class="mc-form-row" style="margin-bottom:1rem">
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-entrada-hab">Entrada habitual</label>
+                <input class="mc-input" type="time" id="emp-entrada-hab" name="hora_entrada_habitual">
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-salida-hab">Salida habitual</label>
+                <input class="mc-input" type="time" id="emp-salida-hab" name="hora_salida_habitual">
+            </div>
+            <div class="mc-form-group">
+                <label class="mc-label" for="emp-vacaciones">Días vacaciones/año *</label>
+                <input class="mc-input" type="number" id="emp-vacaciones" name="dias_vacaciones_anuales" min="1" max="60" value="30" required>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:.65rem">
+            <button type="submit" class="mc-btn mc-btn-primary mc-btn-sm">Guardar empleado</button>
+        </div>
+    </form>
+</dialog>
 
 <footer class="mc-footer" style="padding:1.5rem 0">
     <div class="mc-container" style="text-align:center;font-size:.8rem;color:var(--mc-text-muted)">

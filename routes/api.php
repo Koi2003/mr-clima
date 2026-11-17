@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\ControlHorarioAdminController;
+use App\Http\Controllers\Api\Admin\EmpleadoAdminController;
 use App\Http\Controllers\Api\Admin\PedidoAdminController;
 use App\Http\Controllers\Api\Admin\ProductoAdminController;
 use App\Http\Controllers\Api\Admin\SolicitudAdminController;
@@ -83,4 +85,15 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function (): void {
 
     // CRUD completo del inventario de lavadoras (index/show/store/update/destroy).
     Route::apiResource('productos', ProductoAdminController::class);
+
+    // Control horario, plantilla de empleados, cuadrante de vacaciones y carteles QR.
+    Route::get('/empleados', [EmpleadoAdminController::class, 'index']);
+    Route::post('/empleados', [EmpleadoAdminController::class, 'store']);
+    Route::patch('/empleados/{empleado}', [EmpleadoAdminController::class, 'update']);
+
+    Route::get('/cuadrante', [ControlHorarioAdminController::class, 'cuadrante']);
+    Route::post('/vacaciones', [ControlHorarioAdminController::class, 'storeVacacion']);
+    Route::delete('/vacaciones/{vacacion}', [ControlHorarioAdminController::class, 'destroyVacacion']);
+    Route::put('/jornadas/{jornada}/corregir', [ControlHorarioAdminController::class, 'corregirJornada']);
+    Route::get('/carteles-qr', [ControlHorarioAdminController::class, 'cartelesQr']);
 });

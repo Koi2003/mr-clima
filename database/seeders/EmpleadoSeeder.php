@@ -11,6 +11,7 @@ class EmpleadoSeeder extends Seeder
 {
     public function run(): void
     {
+        // Perfiles de ejemplo locales que reflejan la plantilla mixta (tienda, taller y calle).
         $empleados = [
             [
                 'nombre' => 'Juan',
@@ -20,6 +21,8 @@ class EmpleadoSeeder extends Seeder
                 'puesto' => 'Técnico Climatización · Ruta 1',
                 'pin' => '1234',
                 'dias_vacaciones_anuales' => 30,
+                'hora_entrada_habitual' => '08:00:00',
+                'hora_salida_habitual' => '15:00:00',
                 'activo' => true,
             ],
             [
@@ -30,6 +33,8 @@ class EmpleadoSeeder extends Seeder
                 'puesto' => 'Técnico Reparación · Ruta 2',
                 'pin' => '1234',
                 'dias_vacaciones_anuales' => 30,
+                'hora_entrada_habitual' => '08:00:00',
+                'hora_salida_habitual' => '16:00:00',
                 'activo' => true,
             ],
             [
@@ -37,25 +42,29 @@ class EmpleadoSeeder extends Seeder
                 'apellidos' => 'Ruiz',
                 'dni' => '48345678B',
                 'telefono' => '685949488',
-                'puesto' => 'Técnico Taller · Lavadoras',
+                'puesto' => 'Taller Lavadoras (Almoradí)',
                 'pin' => '1234',
                 'dias_vacaciones_anuales' => 30,
+                'hora_entrada_habitual' => '08:00:00',
+                'hora_salida_habitual' => '14:30:00',
                 'activo' => true,
             ],
             [
-                'nombre' => 'Antonio',
-                'apellidos' => 'Gil',
+                'nombre' => 'Lucía',
+                'apellidos' => 'Navarro',
                 'dni' => '48456789C',
                 'telefono' => '685949489',
-                'puesto' => 'Instalador / Apoyo Taller',
+                'puesto' => 'Tienda y Atención al Cliente',
                 'pin' => '1234',
                 'dias_vacaciones_anuales' => 30,
+                'hora_entrada_habitual' => '08:30:00',
+                'hora_salida_habitual' => '14:00:00',
                 'activo' => true,
             ],
         ];
 
         foreach ($empleados as $data) {
-            Empleado::firstOrCreate(
+            Empleado::updateOrCreate(
                 ['dni' => $data['dni']],
                 $data
             );

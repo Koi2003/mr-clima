@@ -538,6 +538,7 @@ function initAdmin() {
 
       if (tab.dataset.tab === 'solicitudes') loadAdminSolicitudes();
       if (tab.dataset.tab === 'inventario') loadAdminProductos();
+      if (tab.dataset.tab === 'horario') loadAdminHorario();
     });
   });
 
@@ -894,6 +895,488 @@ async function updatePedidoEstado(id, campo, valor) {
   }
 }
 
+/* --- Admin: Control Horario, Cuadrante y Plantilla --- */
+let horarioMesActual = new Date().toISOString().slice(0, 7);
+let horarioCuadranteData = null;
+let adminEmpleadosLista = [];
+
+function formatMinutosCortos(min) {
+  const m = Math.max(0, Math.round(min || 0));
+  const h = Math.floor(m / 60);
+  const r = String(m % 60).padStart(2, '0');
+  return `${h}h ${r}m`;
+}
+
+function formatMesNombre(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const meses = [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  ];
+  return `${meses[(m - 1 + 12) % 12]} ${y}`;
+}
+
+function cambiarMesHorario(delta) {
+  const [y, m] = horarioMesActual.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  horarioMesActual = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  loadAdminHorario();
+}
+
+async function loadAdminHorario() {
+  const titulo = document.getElementById('horario-mes-titulo');
+  if (titulo) titulo.textContent = formatMesNombre(horarioMesActual);
+
+  const hoyBody = document.getElementById('horario-hoy-tbody');
+  if (hoyBody) {
+    hoyBody.innerHTML = '<tr><td colspan="4" style="text-align:center"><span class="mc-spinner"></span></td></tr>';
+  }
+
+  const { ok, json } = await apiCall('GET', `/admin/cuadrante?mes=${encodeURIComponent(horarioMesActual)}`, null, true);
+  if (!ok || !json) {
+    if (hoyBody) hoyBody.innerHTML = '<tr><td colspan="4">Error al cargar control horario</td></tr>';
+    return;
+  }
+
+  horarioCuadranteData = json;
+  renderAlertasRevision(json.pendientes_revision || []);
+  renderHoyEnVivo(json.hoy_en_vivo || []);
+  renderCuadranteMensual(json);
+}
+
+function renderAlertasRevision(pendientes) {
+  const box = document.getElementById('horario-alertas-revision');
+  const lista = document.getElementById('horario-alertas-lista');
+  if (!box || !lista) return;
+
+  if (pendientes.length === 0) {
+    box.hidden = true;
+    lista.innerHTML = '';
+    return;
+  }
+
+  box.hidden = false;
+  lista.innerHTML = pendientes.map(p => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem .75rem;background:var(--mc-surface);border-radius:var(--mc-radius);border:1px solid var(--mc-border)">
+      <div>
+        <strong>${esc(p.nombre_completo)}</strong> · Día <strong>${esc(p.fecha)}</strong>
+        (entrada ${esc(p.hora_entrada || '--:--')}, sin cierre)
+      </div>
+      <button type="button" class="mc-btn mc-btn-primary mc-btn-sm" onclick="openCorregirModalById(${Number(p.id)})">
+        <i class="fa-solid fa-pen-to-square"></i> Corregir hora
+      </button>
+    </div>
+  `).join('');
+}
+
+function linkMapsHtml(gps) {
+  if (!gps || gps.latitud === null || gps.longitud === null) return '';
+  const lat = Number(gps.latitud).toFixed(6);
+  const lng = Number(gps.longitud).toFixed(6);
+  return ` <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener noreferrer" title="Ver ubicación en Google Maps" style="text-decoration:none">📍</a>`;
+}
+
+function renderHoyEnVivo(items) {
+  const tbody = document.getElementById('horario-hoy-tbody');
+  if (!tbody) return;
+
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--mc-text-muted)">No hay empleados activos registrados.</td></tr>';
+    return;
+  }
+
+  const estadoMap = {
+    en_curso: ['En jornada', 'finalizada'],
+    en_pausa: ['En pausa', 'pendiente'],
+    completada: ['Completada', 'finalizada'],
+    fuera_turno: ['Sin fichar', 'vendido'],
+    vacaciones: ['Ausencia / Vac.', 'en_proceso'],
+    pendiente_revision: ['Revisar', 'fallido'],
+  };
+
+  tbody.innerHTML = items.map(e => {
+    const [lbl, cls] = estadoMap[e.estado_hoy] || ['Sin fichar', 'vendido'];
+    const alertaHora = e.abierta_tras_hora
+      ? `<div style="margin-top:.3rem;font-size:.75rem;font-weight:700;color:var(--mc-warning)"><i class="fa-solid fa-bell"></i> Abierta tras su hora (${esc(e.hora_salida_habitual)})</div>`
+      : '';
+
+    const entradaTxt = e.hora_entrada
+      ? `Ent: <strong>${esc(e.hora_entrada)}</strong>${linkMapsHtml(e.gps_entrada)}${e.notas_entrada ? ` <small style="color:var(--mc-text-muted)">(${esc(e.notas_entrada)})</small>` : ''}`
+      : '<span style="color:var(--mc-text-muted)">Sin entrada</span>';
+
+    const salidaTxt = e.hora_salida
+      ? ` · Sal: <strong>${esc(e.hora_salida)}</strong>${linkMapsHtml(e.gps_salida)}`
+      : '';
+
+    const telClean = (e.telefono || '').replace(/\D+/g, '');
+    const necesitaAviso = e.estado_hoy === 'fuera_turno' || e.abierta_tras_hora || e.estado_hoy === 'pendiente_revision';
+    const waTexto = e.estado_hoy === 'fuera_turno'
+      ? `Hola ${e.nombre_completo.split(' ')[0]}, recuerda fichar la entrada en Control Horario cuando puedas.`
+      : `Hola ${e.nombre_completo.split(' ')[0]}, tienes la jornada de hoy aún abierta en la app, ¿ya has terminado?`;
+    const waBtn = (telClean && necesitaAviso)
+      ? `<a href="https://wa.me/34${telClean}?text=${encodeURIComponent(waTexto)}" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn-whatsapp mc-btn-sm"><i class="fa-brands fa-whatsapp"></i> Avisar</a>`
+      : '';
+
+    const corregirBtn = e.jornada_id
+      ? `<button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" onclick="openCorregirModalById(${Number(e.jornada_id)})">Ajustar</button>`
+      : '';
+
+    return `
+      <tr>
+        <td>
+          <strong>${esc(e.nombre_completo)}</strong>
+          <div style="font-size:.78rem;color:var(--mc-text-secondary)">${esc(e.puesto)}</div>
+        </td>
+        <td>
+          <span class="mc-status mc-status-${cls}">${lbl}</span>
+          ${alertaHora}
+        </td>
+        <td>${entradaTxt}${salidaTxt}</td>
+        <td><div style="display:flex;gap:.4rem;flex-wrap:wrap">${waBtn}${corregirBtn}</div></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderCuadranteMensual(data) {
+  const thead = document.getElementById('horario-cuadrante-thead');
+  const tbody = document.getElementById('horario-cuadrante-tbody');
+  const ausenciasBox = document.getElementById('horario-ausencias-mes');
+  if (!thead || !tbody) return;
+
+  const diasMes = data.dias_en_mes || 30;
+  let headHtml = '<tr><th scope="col">Empleado / Saldo</th>';
+  for (let d = 1; d <= diasMes; d += 1) {
+    headHtml += `<th scope="col">${d}</th>`;
+  }
+  headHtml += '<th scope="col">Horas Mes</th></tr>';
+  thead.innerHTML = headHtml;
+
+  const emps = data.empleados_cuadrante || [];
+  if (emps.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${diasMes + 2}" style="padding:1.5rem;color:var(--mc-text-muted)">Sin empleados activos.</td></tr>`;
+    return;
+  }
+
+  const simboloEstado = {
+    vacaciones: 'V',
+    baja_medica: 'B',
+    asuntos_propios: 'A',
+    completada: '✓',
+    en_curso: '●',
+    en_pausa: '⏸',
+    pendiente_revision: '!',
+    finde: '',
+    sin_registro: '·',
+  };
+
+  const ausenciasTotalesMes = [];
+
+  tbody.innerHTML = emps.map(emp => {
+    (emp.ausencias_mes || []).forEach(a => ausenciasTotalesMes.push({ ...a, empleado: emp.nombre_completo }));
+
+    const celdas = (emp.dias || []).map(dia => {
+      const sim = simboloEstado[dia.estado] ?? '·';
+      const click = dia.ausencia_id
+        ? `onclick="confirmDeleteAusenciaById(${Number(dia.ausencia_id)})"`
+        : `onclick="openAusenciaModal(${Number(emp.id)}, '${esc(dia.fecha)}')"`;
+      return `<td><button type="button" class="mc-dia-btn mc-dia-${dia.estado}" title="${esc(dia.fecha)}: ${esc(dia.estado)}" ${click}>${sim}</button></td>`;
+    }).join('');
+
+    return `
+      <tr>
+        <th scope="row">
+          <div>${esc(emp.nombre_completo)}</div>
+          <small style="font-weight:500;color:var(--mc-text-secondary)">${emp.dias_restantes} / ${emp.dias_vacaciones_anuales} días vac.</small>
+        </th>
+        ${celdas}
+        <td style="font-weight:700;padding:.45rem .75rem">${formatMinutosCortos(emp.minutos_mes)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  if (ausenciasBox) {
+    if (ausenciasTotalesMes.length === 0) {
+      ausenciasBox.innerHTML = '<p style="font-size:.85rem;color:var(--mc-text-muted)">No hay vacaciones ni bajas apuntadas este mes. Haz clic en cualquier día del cuadrante para añadir una.</p>';
+    } else {
+      ausenciasBox.innerHTML = `
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">Ausencias apuntadas este mes</h4>
+        <div style="display:flex;flex-direction:column;gap:.4rem">
+          ${ausenciasTotalesMes.map(a => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.5rem .75rem;background:var(--mc-bg-alt);border-radius:var(--mc-radius);font-size:.85rem">
+              <span><strong>${esc(a.empleado)}</strong> · ${esc(a.tipo.replace('_', ' '))} (${esc(a.fecha_inicio)} al ${esc(a.fecha_fin)} · ${a.dias_computados}d)${a.motivo ? ` — ${esc(a.motivo)}` : ''}</span>
+              <button type="button" class="mc-btn mc-btn-danger mc-btn-sm" onclick="deleteAusencia(${a.id})">Eliminar</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+}
+
+function openAusenciaModal(empleadoId = null, fecha = null) {
+  const dlg = document.getElementById('dialog-admin-ausencia');
+  const select = document.getElementById('ausencia-empleado');
+  const form = document.getElementById('form-admin-ausencia');
+  if (!dlg || !select || !form) return;
+
+  form.reset();
+  const emps = horarioCuadranteData?.empleados_cuadrante || [];
+  select.innerHTML = emps.map(e => `<option value="${e.id}">${esc(e.nombre_completo)}</option>`).join('');
+  if (empleadoId) select.value = String(empleadoId);
+  if (fecha) {
+    form.fecha_inicio.value = fecha;
+    form.fecha_fin.value = fecha;
+  } else {
+    const hoy = horarioCuadranteData?.hoy || new Date().toISOString().slice(0, 10);
+    form.fecha_inicio.value = hoy;
+    form.fecha_fin.value = hoy;
+  }
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+
+async function submitAusenciaForm(e) {
+  e.preventDefault();
+  const f = e.target;
+  const body = {
+    empleado_id: Number(f.empleado_id.value),
+    tipo: f.tipo.value,
+    fecha_inicio: f.fecha_inicio.value,
+    fecha_fin: f.fecha_fin.value,
+    motivo: f.motivo.value.trim() || null,
+  };
+  if (f.dias_computados.value) body.dias_computados = Number(f.dias_computados.value);
+
+  const { ok, json } = await apiCall('POST', '/admin/vacaciones', body, true);
+  if (ok) {
+    document.getElementById('dialog-admin-ausencia')?.close();
+    showToast('Ausencia apuntada en el cuadrante', 'success');
+    loadAdminHorario();
+  } else {
+    showToast(json?.message || 'Error al guardar ausencia', 'error');
+  }
+}
+
+function confirmDeleteAusenciaById(ausenciaId) {
+  let info = null;
+  for (const emp of (horarioCuadranteData?.empleados_cuadrante || [])) {
+    const found = (emp.ausencias_mes || []).find(a => a.id === ausenciaId);
+    if (found) {
+      info = { ...found, nombre: emp.nombre_completo };
+      break;
+    }
+  }
+  const desc = info ? `${info.nombre} (${info.fecha_inicio} al ${info.fecha_fin})` : `#${ausenciaId}`;
+  if (confirm(`¿Eliminar la ausencia de ${desc}?`)) {
+    deleteAusencia(ausenciaId);
+  }
+}
+
+async function deleteAusencia(id) {
+  const { ok, json } = await apiCall('DELETE', `/admin/vacaciones/${id}`, null, true);
+  if (ok) {
+    showToast('Ausencia eliminada', 'success');
+    loadAdminHorario();
+  } else {
+    showToast(json?.message || 'Error al eliminar', 'error');
+  }
+}
+
+function openCorregirModalById(jornadaId) {
+  const pendiente = (horarioCuadranteData?.pendientes_revision || []).find(p => p.id === jornadaId);
+  const enVivo = (horarioCuadranteData?.hoy_en_vivo || []).find(e => e.jornada_id === jornadaId);
+  const target = pendiente || enVivo;
+  if (!target) return;
+
+  openCorregirModal(
+    jornadaId,
+    target.nombre_completo,
+    pendiente ? pendiente.fecha : (horarioCuadranteData?.hoy || ''),
+    target.hora_entrada || '08:00',
+    enVivo?.hora_salida || '',
+    target.minutos_pausa || 0,
+  );
+}
+
+function openCorregirModal(jornadaId, nombre, fecha, entrada, salida, pausa) {
+  const dlg = document.getElementById('dialog-admin-corregir');
+  const form = document.getElementById('form-admin-corregir');
+  const resumen = document.getElementById('corregir-resumen');
+  if (!dlg || !form) return;
+
+  form.reset();
+  form.jornada_id.value = jornadaId;
+  form.hora_entrada.value = entrada || '08:00';
+  form.hora_salida.value = salida || '15:00';
+  form.minutos_pausa.value = pausa ?? 0;
+  if (resumen) resumen.textContent = `Empleado: ${nombre} · Fecha: ${fecha}`;
+
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+
+async function submitCorregirForm(e) {
+  e.preventDefault();
+  const f = e.target;
+  const id = f.jornada_id.value;
+  const { ok, json } = await apiCall('PUT', `/admin/jornadas/${id}/corregir`, {
+    hora_entrada: f.hora_entrada.value,
+    hora_salida: f.hora_salida.value,
+    minutos_pausa: Number(f.minutos_pausa.value),
+    motivo_justificacion: f.motivo_justificacion.value.trim(),
+  }, true);
+
+  if (ok) {
+    document.getElementById('dialog-admin-corregir')?.close();
+    showToast('Jornada ajustada y registrada en auditoría', 'success');
+    loadAdminHorario();
+  } else {
+    const msg = json?.errors ? Object.values(json.errors).flat().join(' ') : (json?.message || 'Error al corregir');
+    showToast(msg, 'error');
+  }
+}
+
+async function openEmpleadosModal() {
+  const dlg = document.getElementById('dialog-admin-empleados');
+  if (!dlg) return;
+  resetEmpleadoForm();
+  await cargarListaEmpleadosAdmin();
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+
+async function cargarListaEmpleadosAdmin() {
+  const tbody = document.getElementById('admin-empleados-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center"><span class="mc-spinner"></span></td></tr>';
+
+  const { ok, json } = await apiCall('GET', '/admin/empleados', null, true);
+  if (!ok || !json?.data) {
+    tbody.innerHTML = '<tr><td colspan="5">Error al cargar plantilla</td></tr>';
+    return;
+  }
+  adminEmpleadosLista = json.data;
+  tbody.innerHTML = adminEmpleadosLista.map(emp => `
+    <tr>
+      <td><strong>${esc(emp.nombre_completo)}</strong><br><small>${esc(emp.dni)}</small></td>
+      <td>${esc(emp.puesto)}</td>
+      <td>${esc(emp.hora_entrada_habitual || '--:--')} - ${esc(emp.hora_salida_habitual || '--:--')}</td>
+      <td><span class="mc-status ${emp.activo ? 'mc-status-disponible' : 'mc-status-vendido'}">${emp.activo ? 'Activo' : 'Baja'}</span></td>
+      <td>
+        <div style="display:flex;gap:.35rem">
+          <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" onclick="editarEmpleadoEnForm(${emp.id})">Editar</button>
+          <button type="button" class="mc-btn ${emp.activo ? 'mc-btn-danger' : 'mc-btn-primary'} mc-btn-sm" onclick="toggleEmpleadoActivo(${emp.id}, ${emp.activo ? 'false' : 'true'})">
+            ${emp.activo ? 'Baja' : 'Activar'}
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function resetEmpleadoForm() {
+  const form = document.getElementById('form-admin-empleado');
+  const titulo = document.getElementById('emp-form-titulo');
+  const btnReset = document.getElementById('btn-emp-reset-form');
+  const pinHint = document.getElementById('emp-pin-hint');
+  if (!form) return;
+
+  form.reset();
+  form.id.value = '';
+  form.dias_vacaciones_anuales.value = 30;
+  form.pin.required = true;
+  if (titulo) titulo.textContent = 'Nuevo empleado';
+  if (btnReset) btnReset.hidden = true;
+  if (pinHint) pinHint.textContent = '*';
+}
+
+function editarEmpleadoEnForm(id) {
+  const emp = adminEmpleadosLista.find(e => e.id === id);
+  const form = document.getElementById('form-admin-empleado');
+  if (!emp || !form) return;
+
+  form.id.value = emp.id;
+  form.nombre.value = emp.nombre;
+  form.apellidos.value = emp.apellidos;
+  form.dni.value = emp.dni;
+  form.puesto.value = emp.puesto;
+  form.telefono.value = emp.telefono || '';
+  form.pin.value = '';
+  form.pin.required = false;
+  form.hora_entrada_habitual.value = emp.hora_entrada_habitual || '';
+  form.hora_salida_habitual.value = emp.hora_salida_habitual || '';
+  form.dias_vacaciones_anuales.value = emp.dias_vacaciones_anuales;
+
+  const titulo = document.getElementById('emp-form-titulo');
+  const btnReset = document.getElementById('btn-emp-reset-form');
+  const pinHint = document.getElementById('emp-pin-hint');
+  if (titulo) titulo.textContent = `Editando a ${emp.nombre_completo}`;
+  if (btnReset) btnReset.hidden = false;
+  if (pinHint) pinHint.textContent = '(dejar vacío para no cambiar)';
+}
+
+async function submitEmpleadoForm(e) {
+  e.preventDefault();
+  const f = e.target;
+  const id = f.id.value;
+  const body = {
+    nombre: f.nombre.value.trim(),
+    apellidos: f.apellidos.value.trim(),
+    dni: f.dni.value.trim(),
+    puesto: f.puesto.value.trim(),
+    telefono: f.telefono.value.trim() || null,
+    hora_entrada_habitual: f.hora_entrada_habitual.value || null,
+    hora_salida_habitual: f.hora_salida_habitual.value || null,
+    dias_vacaciones_anuales: Number(f.dias_vacaciones_anuales.value),
+  };
+  if (f.pin.value.trim()) {
+    body.pin = f.pin.value.trim();
+  }
+
+  const { ok, json } = id
+    ? await apiCall('PATCH', `/admin/empleados/${id}`, body, true)
+    : await apiCall('POST', '/admin/empleados', body, true);
+
+  if (ok) {
+    showToast(id ? 'Empleado actualizado' : 'Empleado añadido', 'success');
+    resetEmpleadoForm();
+    await cargarListaEmpleadosAdmin();
+    loadAdminHorario();
+  } else {
+    const msg = json?.errors ? Object.values(json.errors).flat().join(' ') : (json?.message || 'Error al guardar empleado');
+    showToast(msg, 'error');
+  }
+}
+
+async function toggleEmpleadoActivo(id, activo) {
+  const { ok, json } = await apiCall('PATCH', `/admin/empleados/${id}`, { activo }, true);
+  if (ok) {
+    showToast(activo ? 'Empleado reactivado' : 'Empleado dado de baja', 'success');
+    await cargarListaEmpleadosAdmin();
+    loadAdminHorario();
+  } else {
+    showToast(json?.message || 'Error al cambiar estado', 'error');
+  }
+}
+
+async function openCartelesQr() {
+  const res = await fetch(`${API}/admin/carteles-qr`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  if (!res.ok) {
+    showToast('No se pudieron cargar los carteles QR', 'error');
+    return;
+  }
+  const html = await res.text();
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+}
+
 function initServiceSelector() {
   document.querySelectorAll('.mc-service-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -935,6 +1418,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === overlay) overlay.classList.remove('active');
     });
   });
+
+  document.getElementById('horario-mes-prev')?.addEventListener('click', () => cambiarMesHorario(-1));
+  document.getElementById('horario-mes-next')?.addEventListener('click', () => cambiarMesHorario(1));
+  document.getElementById('btn-abrir-ausencia')?.addEventListener('click', () => openAusenciaModal());
+  document.getElementById('btn-abrir-empleados')?.addEventListener('click', openEmpleadosModal);
+  document.getElementById('btn-abrir-carteles-qr')?.addEventListener('click', openCartelesQr);
+  document.getElementById('btn-emp-reset-form')?.addEventListener('click', resetEmpleadoForm);
+
+  document.getElementById('form-admin-ausencia')?.addEventListener('submit', submitAusenciaForm);
+  document.getElementById('form-admin-corregir')?.addEventListener('submit', submitCorregirForm);
+  document.getElementById('form-admin-empleado')?.addEventListener('submit', submitEmpleadoForm);
+
+  document.querySelectorAll('[data-close-dialog]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dlg = document.getElementById(btn.dataset.closeDialog);
+      if (dlg) {
+        dlg.returnValue = '';
+        dlg.close();
+      }
+    });
+  });
 });
 
 window.loadCatalog = loadCatalog;
@@ -945,6 +1449,14 @@ window.submitBuyOrder = submitBuyOrder;
 window.loadAdminPedidos = loadAdminPedidos;
 window.loadAdminSolicitudes = loadAdminSolicitudes;
 window.loadAdminProductos = loadAdminProductos;
+window.loadAdminHorario = loadAdminHorario;
+window.openAusenciaModal = openAusenciaModal;
+window.confirmDeleteAusenciaById = confirmDeleteAusenciaById;
+window.deleteAusencia = deleteAusencia;
+window.openCorregirModal = openCorregirModal;
+window.openCorregirModalById = openCorregirModalById;
+window.editarEmpleadoEnForm = editarEmpleadoEnForm;
+window.toggleEmpleadoActivo = toggleEmpleadoActivo;
 window.updatePedidoEstado = updatePedidoEstado;
 window.updateSolicitudEstado = updateSolicitudEstado;
 window.deleteProduct = deleteProduct;

@@ -319,13 +319,15 @@ class FichajeApiTest extends TestCase
             ->getJson('/api/fichajes/estado')
             ->assertStatus(200)
             ->assertJsonPath('horario_habitual.hora_entrada', '09:00')
-            ->assertJsonPath('horario_habitual.hora_salida', '14:30');
+            ->assertJsonPath('horario_habitual.hora_salida', '14:30')
+            ->assertJsonPath('resumen_semanal.minutos_objetivo', 1650);
 
         $this->withToken($tokenSinHorario)
             ->getJson('/api/fichajes/estado')
             ->assertStatus(200)
             ->assertJsonPath('horario_habitual.hora_entrada', null)
-            ->assertJsonPath('horario_habitual.hora_salida', null);
+            ->assertJsonPath('horario_habitual.hora_salida', null)
+            ->assertJsonPath('resumen_semanal.minutos_objetivo', 2400);
 
         $this->withToken($tokenConHorario)
             ->postJson('/api/fichajes', [

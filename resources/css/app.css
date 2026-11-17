@@ -948,6 +948,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .mc-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: .25rem;
   border-bottom: 2px solid var(--mc-border);
   margin-bottom: 1.5rem;
@@ -1627,4 +1628,134 @@ dialog.mc-dialog::backdrop {
   .mc-fichar-pin-dot {
     transition: none;
   }
+}
+
+/* ================================================================
+   ADMIN CONTROL HORARIO & CUADRANTE MENSUAL
+   ================================================================ */
+.mc-horario-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mc-horario-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.mc-alert-card {
+  background: rgba(184, 134, 11, 0.12);
+  border: 1px solid var(--mc-warning);
+  border-radius: var(--mc-radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.mc-cuadrante-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-lg);
+  background: var(--mc-surface);
+  container-type: inline-size;
+}
+
+.mc-cuadrante-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .82rem;
+}
+
+.mc-cuadrante-table th,
+.mc-cuadrante-table td {
+  border-bottom: 1px solid var(--mc-border);
+  border-right: 1px solid var(--mc-border);
+  padding: .45rem .35rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mc-cuadrante-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--mc-bg-alt);
+  color: var(--mc-text-secondary);
+  font-weight: 700;
+  font-size: .74rem;
+}
+
+.mc-cuadrante-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--mc-surface);
+  text-align: left;
+  padding: .6rem .85rem;
+  min-width: 185px;
+  font-weight: 700;
+  color: var(--mc-text);
+}
+
+.mc-cuadrante-table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  text-align: left;
+  padding: .6rem .85rem;
+}
+
+.mc-dia-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--mc-radius-sm);
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--mc-text-muted);
+}
+
+.mc-dia-vacaciones { background: var(--mc-accent-light); color: var(--mc-accent); border: 1px solid var(--mc-accent); }
+.mc-dia-baja_medica { background: rgba(184, 134, 11, 0.16); color: #A16207; border: 1px solid var(--mc-warning); }
+[data-theme='dark'] .mc-dia-baja_medica { color: var(--mc-warning); }
+.mc-dia-asuntos_propios { background: var(--mc-primary-light); color: var(--mc-primary); border: 1px solid var(--mc-primary); }
+.mc-dia-completada,
+.mc-dia-en_curso,
+.mc-dia-en_pausa { background: rgba(47, 125, 79, 0.15); color: var(--mc-success); }
+.mc-dia-pendiente_revision { background: rgba(180, 52, 44, 0.15); color: var(--mc-danger); }
+.mc-dia-finde { background: var(--mc-bg-alt); color: var(--mc-text-muted); opacity: .65; }
+
+.mc-cuadrante-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: .85rem;
+  font-size: .8rem;
+  color: var(--mc-text-secondary);
+}
+
+.mc-legend-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: .3rem;
+}
+
+dialog.mc-dialog-wide {
+  width: min(94vw, 640px);
+  max-height: 90vh;
+  overflow-y: auto;
 }

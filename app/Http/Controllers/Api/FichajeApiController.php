@@ -61,7 +61,7 @@ class FichajeApiController extends Controller
 
         if (! $empleado || ! $empleado->verificarPin($validated['pin'])) {
             return response()->json([
-                'message' => 'PIN incorrecto o técnico inactivo.',
+                'message' => 'PIN incorrecto o empleado inactivo.',
             ], 422);
         }
 
@@ -171,6 +171,15 @@ class FichajeApiController extends Controller
         $diasDisfrutados = (int) $ausenciasAnio->where('tipo', 'vacaciones')->sum('dias_computados');
         $diasAsuntosPropios = (int) $ausenciasAnio->where('tipo', 'asuntos_propios')->sum('dias_computados');
 
+        $minutosObjetivo = 2400;
+        if ($empleado->hora_entrada_habitual && $empleado->hora_salida_habitual) {
+            $iniHab = Carbon::parse('2000-01-01 '.$empleado->hora_entrada_habitual);
+            $finHab = Carbon::parse('2000-01-01 '.$empleado->hora_salida_habitual);
+            if ($finHab->greaterThan($iniHab)) {
+                $minutosObjetivo = (int) round($iniHab->diffInSeconds($finHab, false) / 60) * 5;
+            }
+        }
+
         return response()->json([
             'empleado' => $this->serializarEmpleado($empleado),
             'fecha_servidor' => $ahora->toIso8601String(),
@@ -180,7 +189,7 @@ class FichajeApiController extends Controller
             'vacacion_activa' => $vacacionActiva,
             'resumen_semanal' => [
                 'minutos_trabajados' => $minutosSemana,
-                'minutos_objetivo' => 2400,
+                'minutos_objetivo' => $minutosObjetivo,
             ],
             'ultima_jornada' => $ultimaJornada,
             'bolsa_vacaciones' => [

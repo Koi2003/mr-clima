@@ -2,6 +2,10 @@
    MR. CLIMA — App Móvil de Control Horario (/fichar)
    ================================================================ */
 
+if (localStorage.getItem('mc-theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+}
+
 const TOKEN_STORAGE_KEY = 'mc-fichaje-token';
 const BIO_STORAGE_PREFIX = 'mc-fichaje-bio-';
 
