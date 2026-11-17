@@ -2,8 +2,9 @@
 |---|---|---|
 | Tarea 1: Migraciones y Modelos | done | Auditada y blindada: SHA-256 en tokens, webauthn, unique diario, cálculo real de horas, 35/35 tests en verde |
 | Tarea 2: API de Fichaje y Lógica Backend | done | Endpoints de login PIN/biometría SHA-256, estado en vivo y registro GPS flexible (42/42 tests en verde) |
-| Tarea 3: Pantalla Móvil /fichar | not_started | Blade + Tailwind 4 con biometría, PIN y cronómetro |
-| Tarea 4: Cuadrante de Taller en /admin | not_started | Vista mensual con los 4 técnicos y marcaje de vacaciones |
-| Tarea 5: Generación de PDF y Excel Oficial | not_started | Informe mensual para Inspección de Trabajo y Gestoría |
-| Tarea 6: Tarea Programada de Olvidos (22:00) | not_started | Comando Artisan para cerrar jornadas sin salida |
-| Tarea 7: PWA y Empaquetado APK | not_started | Manifest y configuración de Capacitor para Android |
+| Tarea 3A: Horarios Habituales y Punto QR | not_started | Migración incremental hora_entrada/salida_habitual en empleados + endpoint estado/store |
+| Tarea 3B: Pantalla Móvil /fichar | not_started | Blade + Tailwind 4 + Vite: biometría/PIN, 4 estados, confirmación de salida y soporte taller |
+| Tarea 4: Panel /admin Control Horario y QR | not_started | Hoy en vivo con 📍 Maps, cuadrante días 1-31, CRUD plantilla y carteles QR SVG |
+| Tarea 5: Informe Oficial A4 PDF y Excel CSV | not_started | Vista oficial A4 imprimible/PDF (RD-ley 8/2019) y descarga CSV UTF-8 sin dependencias |
+| Tarea 6: Cron Brevo 16:30 y Olvidos 22:00 | not_started | Aviso por Brevo a las 16:30 (sin cerrar horas extra) y cierre a revisión a las 22:00 |
+| Tarea 7: PWA y Empaquetado APK Capacitor | not_started | Manifest, SW, notificaciones locales Android y DOCS_APK.md |

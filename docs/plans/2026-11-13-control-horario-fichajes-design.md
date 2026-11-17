@@ -1,23 +1,42 @@
 # Documento de Diseño: Sistema de Control Horario, Fichajes y Vacaciones
 **Empresa:** Mister Clima S.L.  
-**Fecha:** 13 de Noviembre de 2026  
+**Fecha:** 17 de Noviembre de 2026 (Actualizado tras refinamiento UX y anti-olvidos)  
 **Estado:** Validado y Aprobado  
-**Maqueta visual:** `docs/designs/misterclima-fichajes.figcraft` (5 pantallas completas)
+**Maqueta visual de referencia:** `docs/designs/misterclima-fichajes.figcraft`
 
 ---
 
-## 1. Resumen Ejecutivo y Objetivos
+## 1. Resumen Ejecutivo y Contexto Real del Negocio
 
-El objetivo es dotar a Mister Clima S.L. de un sistema propio, ligero y 100% legal de **registro de jornada laboral y gestión de vacaciones** para sus 4 técnicos de climatización y electrodomésticos, sin cuotas mensuales de software externo (SaaS) ni complicaciones de Apple App Store.
+El objetivo es dotar a Mister Clima S.L. de un sistema propio, ligero y 100% legal de **registro de jornada laboral y gestión de vacaciones** para su plantilla, sin cuotas mensuales de software externo (SaaS) ni dependencias de Apple App Store.
 
-### Requisitos Clave Aprobados
-* **Plantilla:** 4 trabajadores con teléfonos Android. Comienzan su jornada en la oficina de Almoradí preparando rutas.
-* **Acceso Móvil Ultrarrápido:** Autenticación por **Huella Dactilar (biometría local del móvil)** con respaldo de **PIN de 4 dígitos**.
-* **Tipo de Jornada:** Jornada continua con pausas flexibles (Iniciar jornada al llegar a la oficina → Tomar Pausa / Desayuno / Comida → Finalizar jornada al terminar el día).
-* **Geolocalización:** Registro de coordenadas GPS en el instante del clic. Comportamiento **flexible**: si no hay señal GPS (sótano o garaje), se registra con aviso y no bloquea al técnico.
-* **Cierres por Olvido:** Si a las 22:00 una jornada sigue abierta, se detiene y marca como *"Pendiente de revisión"* para que el administrador ajuste la salida acordada.
-* **Gestión de Vacaciones (Cero burocracia):** Acordadas en persona en el taller; el administrador las apunta directamente en el cuadrante mensual del panel `/admin`. La app del técnico entra en *"Modo Vacaciones"* automáticamente (desactivando el botón de fichar).
-* **Informes Legales:** Generación de **PDF mensual oficial** por trabajador con el formato requerido por la Inspección de Trabajo (Estatuto de los Trabajadores art. 34.9 / RD-ley 8/2019) y exportación a **Excel**.
+### Realidad Operativa y Requisitos Clave Aprobados
+* **Plantilla mixta (4 trabajadores con Android):**
+  - Personal fijo en **tienda/oficina** (Calle Rafael Alberti, 8 — Almoradí).
+  - Personal fijo en un **segundo taller** situado a unos **700 m** de la tienda.
+  - **Técnicos en ruta** (salen desde la oficina tras coordinar avisos hacia domicilios).
+  - *Criterio de diseño:* todos los textos usan **Personal / Empleados** y el `puesto` real configurable en `/admin`, sin asumir "furgón" ni "solo técnicos".
+* **Acceso Móvil Estilo App Propia (`/fichar`):**
+  - Primer acceso: elige su nombre → introduce **PIN de 4-6 dígitos** → vincula **Huella dactilar** local (WebAuthn, sin almacenar datos biométricos en el servidor).
+  - Día a día: entra directo a su pantalla de fichaje con la sesión recordada (con botón discreto *"Cambiar de usuario"* para volver a entrar con huella o PIN).
+* **Tipo de Jornada y Confirmación Segura:**
+  - Jornada continua con pausas flexibles (`Iniciar Jornada` → `Tomar Pausa / Comida` / `Reanudar` → `Finalizar Jornada`).
+  - Las pausas van en **1 toque**; **"Finalizar Jornada"** pide confirmación rápida de 1 segundo (*"¿Finalizar la jornada de hoy?"*) para evitar cierres accidentales en el bolsillo.
+* **Geolocalización Discreta y Flexible:**
+  - Registra coordenadas al pulsar fichar; si no hay señal GPS (sótano/garaje), registra el fichaje con `gps_estado = 'sin_cobertura'` sin bloquear al trabajador.
+  - En `/admin` se muestra únicamente un icono discreto **`📍`** con enlace a Google Maps (sin etiquetas automáticas de "En Tienda/Ruta" para no etiquetar mal al trabajador del taller de a 700 m).
+  - Si entra escaneando el cartel QR de la tienda o taller (`/fichar?punto=tienda` o `?punto=taller`), añade `"QR Tienda"` / `"QR Taller"` en notas automáticamente.
+* **Pack Anti-Olvidos Adaptado al Horario Real (salidas habituales 14:00–16:00):**
+  - Cada empleado tiene `hora_entrada_habitual` y `hora_salida_habitual` configurables en `/admin` (sin inventar horarios fijos globales).
+  - **Notificaciones locales en el APK Android:** 5 min tras su entrada habitual (si no ha entrado) y 5 min tras su salida habitual (si sigue abierto), silenciadas automáticamente si ya fichó o está de vacaciones.
+  - **Aviso temprano a las 16:30 (sin cerrar horas extra):** si algún empleado con salida habitual `<= 16:00` sigue en jornada abierta, aparece en naranja en `/admin` y se envía 1 correo por Brevo a `config('mrclima.email_avisos')`, sin cerrarle la sesión por si está haciendo horas extra.
+  - **Cierre formal a las 22:00:** cualquier jornada que siga abierta a las 22:00 pasa automáticamente a `pendiente_revision` y notifica por Brevo para ajustarla con justificación auditada.
+  - **Carteles QR imprimibles:** generados en `/admin` en formato A4 SVG vectorial (sin librerías externas) para pegar en la puerta de la tienda y del taller.
+* **Gestión de Vacaciones (Cero burocracia):**
+  - Acordadas en persona en tienda/taller; el administrador las marca en un **cuadrante visual día a día (1 al 31)** dentro de `/admin`.
+  - La app del móvil pasa automáticamente a *"Modo Vacaciones"* esos días.
+* **Informes Legales:**
+  - Vista A4 oficial imprimible/guardable en **PDF** desde el navegador (RD-ley 8/2019, CIF B53870739, desglose día 1-31 y doble firma) + descarga **Excel (CSV con BOM UTF-8 y `;`)**.
 
 ---
 
@@ -25,134 +44,48 @@ El objetivo es dotar a Mister Clima S.L. de un sistema propio, ligero y 100% leg
 
 ```mermaid
 flowchart TD
-    subgraph "Móviles Técnicos (Android)"
-        A[App Móvil / APK Capacitor o PWA<br>misterclima.es/fichar]
-        A -->|Biometría / PIN| B[Autenticación Local + Token API]
-        A -->|GPS al pulsar| C[Petición POST /api/fichajes]
+    subgraph "Móviles Personal (Android)"
+        A[App Móvil / PWA o APK Capacitor<br>misterclima.es/fichar]
+        A -->|Día 1: PIN + Huella WebAuthn| B[Token Bearer SHA-256 en dispositivo]
+        A -->|Horario habitual| N[Notificaciones Locales APK]
+        A -->|GPS al pulsar / QR punto| C[API Laravel /api/fichajes]
     end
 
     subgraph "Servidor Mister Clima (Laravel 12)"
-        C --> D[FichajeController & JornadaService]
+        C --> D[FichajeApiController]
         D --> E[(Base de Datos MySQL)]
-        D --> F[Comando Cron 22:00: Revisión de Olvidos]
-        G[Panel /admin<br>Laravel Blade + Tailwind 4] --> E
-        G --> H[Generador PDF Gestoría & Excel]
-    end
-
-    subgraph "Tu Padre (Administrador)"
-        I[PC Taller / Móvil] --> G
-        I -->|Cuadrante Taller| G
+        F1[Cron 16:30: Aviso abiertos tras turno] -->|Brevo Mail| M[Email Avisos Taller]
+        F2[Cron 22:00: Marcar pendiente_revision] -->|Brevo Mail| M
+        G[Panel /admin — 4ª Pestaña Control Horario] --> E
+        G --> H[Vista A4 PDF + CSV Excel + Carteles QR SVG]
     end
 ```
-
-### Stack y Componentes
-* **Backend:** Laravel 12 sobre PHP 8.2+ y MySQL (`misclim`), respetando estrictamente las directrices de `AGENTS.md`.
-* **Frontend Móvil:** Vista Blade responsive en `/fichar` estilizada con las variables corporativas de `resources/css/app.css` (`--mc-primary: #BC4A1F`, superficies cálidas `#FAF7F3`, acentos verde `#2E7D32` y teal `#1F5F63`).
-* **Empaquetado APK:** Capacitor configurado con `server.url = "https://misterclima.es/fichar"`, permitiendo generar el archivo `MrClima-Fichaje.apk` desde Android Studio para su distribución directa.
-* **Panel de Control:** Sección integrada en `resources/views/admin.blade.php` bajo la pestaña *"Control Horario y Cuadrante"*.
 
 ---
 
 ## 3. Modelo de Datos (MySQL)
 
-### Tabla `empleados`
-| Campo | Tipo | Descripción |
-|---|---|---|
-| `id` | BIGINT UNSIGNED AUTO_INCREMENT | Clave primaria |
-| `nombre` | VARCHAR(100) | Nombre de pila (ej: "Juan") |
-| `apellidos` | VARCHAR(150) | Apellidos completos |
-| `dni` | VARCHAR(20) UNIQUE | DNI / NIE para informes legales |
-| `telefono` | VARCHAR(25) | Teléfono de contacto |
-| `puesto` | VARCHAR(100) | Ej: "Técnico Climatización Ruta 1" |
-| `pin_hash` | VARCHAR(255) | PIN de 4 dígitos encriptado con bcrypt |
-| `api_token` | VARCHAR(80) UNIQUE | Token seguro de sesión en el móvil |
-| `dias_vacaciones_anuales` | INT DEFAULT 30 | Bolsa anual de días (por convenio) |
-| `activo` | BOOLEAN DEFAULT TRUE | Permite desactivar sin borrar historial |
-| `created_at / updated_at` | TIMESTAMPS | Marcas de tiempo estándar |
-
-### Tabla `jornadas`
-| Campo | Tipo | Descripción |
-|---|---|---|
-| `id` | BIGINT UNSIGNED AUTO_INCREMENT | Clave primaria |
-| `empleado_id` | BIGINT UNSIGNED (FK) | Relación con `empleados.id` |
-| `fecha` | DATE | Fecha de la jornada (ej: 2026-11-13) |
-| `hora_entrada` | TIME | Hora del primer fichaje |
-| `hora_salida` | TIME NULL | Hora del fichaje de finalización |
-| `minutos_pausa` | INT DEFAULT 0 | Suma total de minutos en pausas/descansos |
-| `minutos_trabajados` | INT DEFAULT 0 | Horas reales trabajadas (netas) |
-| `estado` | ENUM('en_curso', 'en_pausa', 'completada', 'pendiente_revision') | Estado de la jornada |
-| `notas_admin` | TEXT NULL | Motivo si fue ajustada por el administrador |
-
-### Tabla `fichajes`
-| Campo | Tipo | Descripción |
-|---|---|---|
-| `id` | BIGINT UNSIGNED AUTO_INCREMENT | Clave primaria |
-| `jornada_id` | BIGINT UNSIGNED (FK) | Relación con `jornadas.id` |
-| `empleado_id` | BIGINT UNSIGNED (FK) | Empleado que ficha |
-| `tipo` | ENUM('entrada', 'pausa_inicio', 'pausa_fin', 'salida') | Tipo de pulsación |
-| `fecha_hora_servidor` | DATETIME | Hora oficial del servidor (inviolable) |
-| `latitud` | DECIMAL(10, 8) NULL | Coordenada GPS latitud |
-| `longitud` | DECIMAL(11, 8) NULL | Coordenada GPS longitud |
-| `precision_gps` | FLOAT NULL | Margen de error en metros (ej: 5.2m) |
-| `gps_estado` | ENUM('ok', 'sin_cobertura', 'permiso_denegado') | Indicador de calidad |
-| `origen` | ENUM('app_movil', 'panel_admin') | Dispositivo de registro |
-
-### Tabla `vacaciones_ausencias`
-| Campo | Tipo | Descripción |
-|---|---|---|
-| `id` | BIGINT UNSIGNED AUTO_INCREMENT | Clave primaria |
-| `empleado_id` | BIGINT UNSIGNED (FK) | Empleado |
-| `tipo` | ENUM('vacaciones', 'baja_medica', 'asuntos_propios') | Tipo de ausencia |
-| `fecha_inicio` | DATE | Primer día libre |
-| `fecha_fin` | DATE | Último día libre |
-| `dias_computados` | INT | Días hábiles/naturales consumidos |
-| `motivo` | VARCHAR(255) NULL | Notas internas (ej: "Vacaciones de verano") |
-| `created_by` | BIGINT UNSIGNED (FK) | Administrador que lo registró |
-
-### Tabla `auditoria_fichajes` (Requisito Inspección de Trabajo)
-| Campo | Tipo | Descripción |
-|---|---|---|
-| `id` | BIGINT UNSIGNED AUTO_INCREMENT | Clave primaria |
-| `jornada_id` | BIGINT UNSIGNED (FK) | Jornada modificada |
-| `admin_user_id` | BIGINT UNSIGNED (FK) | Usuario admin que realizó el cambio |
-| `campo_modificado` | VARCHAR(50) | Ej: "hora_salida" |
-| `valor_anterior` | VARCHAR(100) | Valor antes del ajuste |
-| `valor_nuevo` | VARCHAR(100) | Valor nuevo fijado |
-| `motivo_justificacion` | TEXT | Razón legal obligatoria (ej: "Aviso de olvido al terminar ruta") |
-| `created_at` | TIMESTAMP | Momento exacto de la modificación |
+### Tablas Base (implementadas en Tarea 1 + ampliación incremental de horarios)
+1. **`empleados`:** `nombre`, `apellidos`, `dni`, `telefono`, `puesto`, `pin_hash`, `api_token` (SHA-256), `webauthn_credential_id` (SHA-256), `dias_vacaciones_anuales`, **`hora_entrada_habitual` (TIME nullable)**, **`hora_salida_habitual` (TIME nullable)**, `activo`.
+2. **`jornadas`:** única por `(empleado_id, fecha)`, `hora_entrada`, `hora_salida`, `minutos_pausa`, `minutos_trabajados`, `estado` (`en_curso`, `en_pausa`, `completada`, `pendiente_revision`), `notas_admin`.
+3. **`fichajes`:** `jornada_id`, `empleado_id`, `tipo` (`entrada`, `pausa_inicio`, `pausa_fin`, `salida`), `fecha_hora_servidor`, `latitud`, `longitud`, `precision_gps`, `gps_estado` (`ok`, `sin_cobertura`, `permiso_denegado`), `origen` (`app_movil`, `panel_admin`), `notas`.
+4. **`vacaciones_ausencias`:** `empleado_id`, `tipo` (`vacaciones`, `baja_medica`, `asuntos_propios`), `fecha_inicio`, `fecha_fin`, `dias_computados`, `motivo`, `created_by`.
+5. **`auditoria_fichajes`:** `jornada_id`, `admin_user_id`, `campo_modificado`, `valor_anterior`, `valor_nuevo`, `motivo_justificacion`, `created_at`.
 
 ---
 
-## 4. Pantallas y Flujos de Usuario (Diseño FigCraft)
+## 4. Pantallas Definitivas
 
-### Pantalla 01: Acceso con PIN y Biometría
-* Al abrir la app, solicita automáticamente la huella dactilar mediante la API estándar de biometría local.
-* Alternativa táctil con teclado numérico 3x4 y avatar del empleado.
+### App Móvil (`/fichar`)
+* **Acceso inicial:** Lista de personal activo → Teclado numérico PIN + botón de Huella dactilar (WebAuthn).
+* **Estado `fuera_turno`:** Saludo personal + progreso semanal + botón gigante verde **"INICIAR JORNADA"** + indicador GPS + último registro trabajado.
+* **Estado `en_curso`:** Cronómetro en vivo + botón ámbar **"☕ TOMAR PAUSA / COMIDA"** (1 toque) + botón rojo **"■ FINALIZAR JORNADA"** (confirmación rápida de 1s).
+* **Estado `en_pausa`:** Cronómetro congelado con badge ámbar *"EN PAUSA"* + botón principal verde **"▶ REANUDAR JORNADA"** + opción secundaria **"FINALIZAR JORNADA"**.
+* **Estado `vacaciones`:** Pantalla de descanso con periodo activo, saldo anual restante y fecha de vuelta; fichaje desactivado.
+* **Soporte:** Enlace discreto en el pie para llamar (`965 70 09 47`) o escribir por WhatsApp (`685 94 94 86`) si se ha fichado por error.
 
-### Pantalla 02: Iniciar Jornada (Oficina Almoradí)
-* Saludo al técnico y estado visible: `FUERA DE TURNO`.
-* Contador de horas acumuladas de la semana (`32h 15m / 40h`).
-* Botón central gigante verde: **"INICIAR JORNADA"** con semáforo de GPS.
-
-### Pantalla 03: Jornada en Curso (Trabajando / Pausa)
-* Cronómetro en vivo de alto contraste: `03:45:12`.
-* Botón secundario ámbar: **"☕ TOMAR PAUSA / DESAYUNO"** (cambia a *"Reanudar"*).
-* Botón principal rojo: **"■ FINALIZAR JORNADA"**.
-
-### Pantalla 04: Modo Vacaciones (Móvil)
-* Si el empleado tiene vacaciones registradas en esa fecha, la app muestra una pantalla de descanso relajante con el periodo y los días restantes de su bolsa anual, deshabilitando el botón de fichar.
-
-### Pantalla 05: Cuadrante del Taller (Panel Admin)
-* Vista mensual con los 4 técnicos en filas horizontales.
-* Bloques de colores: Verde (Trabajo), Azul/Teal (Vacaciones), Ámbar (Bajas).
-* Botón **"+ Apuntar Vacaciones"** para marcar periodos en 3 clics.
-* Botón **"📄 PDF Gestoría"** para descargar el informe mensual listo para firmar.
-
----
-
-## 5. Casos Límite y Reglas de Negocio
-
-1. **Sin cobertura GPS:** Si el navegador/móvil no responde en 4 segundos, se envía `gps_estado = 'sin_cobertura'` y se registra el fichaje con la hora del servidor.
-2. **Olvido a las 22:00:** El comando programado `php artisan fichajes:cerrar-olvidos` se ejecuta diariamente a las 22:00. Cualquier jornada que siga en estado `en_curso` o `en_pausa` cambia a `pendiente_revision`.
-3. **Modificaciones del Administrador:** Tu padre puede ajustar una hora de entrada o salida desde `/admin`. Al guardar, el formulario exige un motivo breve y genera una fila en `auditoria_fichajes`.
-4. **Formato PDF Oficial:** Estructurado con cabecera de Mister Clima S.L. (CIF B53870739), datos del trabajador, tabla del 1 al 31 con columnas (Día, Entrada, Salida, Pausas, Horas Ordinarias, Horas Extra/Incidencias) y pie con recuadro para firma doble (Empresa y Trabajador).
+### Panel `/admin` (4ª Pestaña: `Control Horario`)
+Integrado visualmente con `resources/css/app.css` y las 3 pestañas actuales (`Solicitudes Técnicas`, `Pedidos Cobrados / Envíos`, `Inventario de Productos`):
+1. **Hoy en vivo y Avisos:** Tarjeta de quién está trabajando/pausa/vacaciones/sin fichar (con botón WhatsApp rápido y `📍` a Google Maps), aviso naranja si sigue abierto tras su hora habitual, y alertas de jornadas `pendiente_revision` con modal de corrección auditada.
+2. **Cuadrante Mensual (Días 1 al 31):** Rejilla real por días del mes y fila por trabajador con bloques de color, edición/borrado al clicar una ausencia, saldo restante y botón **"+ Apuntar Ausencia"**.
+3. **Plantilla, QR y Exportación:** Botón **"Gestionar Empleados"** (CRUD + horarios habituales + reset de PIN), botón **"Imprimir Carteles QR"** (Tienda y Taller 700 m) y botones **"📄 PDF Oficial"** + **"📊 Excel (CSV)"**.
