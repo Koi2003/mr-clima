@@ -288,4 +288,60 @@ class FichajeApiTest extends TestCase
             ->postJson('/api/fichajes', ['tipo' => 'entrada'])
             ->assertStatus(409);
     }
+
+    public function test_estado_devuelve_horario_habitual_y_registra_punto_qr(): void
+    {
+        $conHorario = Empleado::create([
+            'nombre' => 'Lucía',
+            'apellidos' => 'Navarro',
+            'dni' => '48111222D',
+            'puesto' => 'Tienda y Atención',
+            'pin' => '1234',
+            'hora_entrada_habitual' => '09:00:00',
+            'hora_salida_habitual' => '14:30:00',
+            'activo' => true,
+        ]);
+        $tokenConHorario = $conHorario->generarApiToken();
+
+        $sinHorario = Empleado::create([
+            'nombre' => 'Raúl',
+            'apellidos' => 'Ortega',
+            'dni' => '48333444E',
+            'puesto' => 'Taller Lavadoras',
+            'pin' => '4321',
+            'activo' => true,
+        ]);
+        $tokenSinHorario = $sinHorario->generarApiToken();
+
+        Carbon::setTestNow('2026-11-17 09:02:00');
+
+        $this->withToken($tokenConHorario)
+            ->getJson('/api/fichajes/estado')
+            ->assertStatus(200)
+            ->assertJsonPath('horario_habitual.hora_entrada', '09:00')
+            ->assertJsonPath('horario_habitual.hora_salida', '14:30');
+
+        $this->withToken($tokenSinHorario)
+            ->getJson('/api/fichajes/estado')
+            ->assertStatus(200)
+            ->assertJsonPath('horario_habitual.hora_entrada', null)
+            ->assertJsonPath('horario_habitual.hora_salida', null);
+
+        $this->withToken($tokenConHorario)
+            ->postJson('/api/fichajes', [
+                'tipo' => 'entrada',
+                'punto_qr' => 'tienda',
+                'notas' => 'Puerta principal',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('fichaje.notas', 'QR Tienda — Puerta principal');
+
+        $this->withToken($tokenSinHorario)
+            ->postJson('/api/fichajes', [
+                'tipo' => 'entrada',
+                'punto_qr' => 'taller',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('fichaje.notas', 'QR Taller');
+    }
 }

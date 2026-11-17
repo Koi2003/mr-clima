@@ -29,6 +29,8 @@ class Empleado extends Model
         'puesto',
         'pin',
         'dias_vacaciones_anuales',
+        'hora_entrada_habitual',
+        'hora_salida_habitual',
         'activo',
     ];
 

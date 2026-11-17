@@ -189,6 +189,14 @@ class FichajeApiController extends Controller
                 'dias_restantes' => max(0, $empleado->dias_vacaciones_anuales - $diasDisfrutados),
                 'dias_asuntos_propios' => $diasAsuntosPropios,
             ],
+            'horario_habitual' => [
+                'hora_entrada' => $empleado->hora_entrada_habitual
+                    ? substr((string) $empleado->hora_entrada_habitual, 0, 5)
+                    : null,
+                'hora_salida' => $empleado->hora_salida_habitual
+                    ? substr((string) $empleado->hora_salida_habitual, 0, 5)
+                    : null,
+            ],
         ]);
     }
 
@@ -205,6 +213,7 @@ class FichajeApiController extends Controller
             'longitud' => ['nullable', 'numeric', 'between:-180,180'],
             'precision_gps' => ['nullable', 'numeric', 'min:0'],
             'gps_estado' => ['nullable', 'string', 'in:ok,sin_cobertura,permiso_denegado'],
+            'punto_qr' => ['nullable', 'string', 'in:tienda,taller'],
             'notas' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -280,6 +289,17 @@ class FichajeApiController extends Controller
             $gpsEstado = $validated['gps_estado']
                 ?? ($latitud !== null && $longitud !== null ? 'ok' : 'sin_cobertura');
 
+            $puntoQr = $validated['punto_qr'] ?? null;
+            $etiquetaQr = match ($puntoQr) {
+                'tienda' => 'QR Tienda',
+                'taller' => 'QR Taller',
+                default => null,
+            };
+            $notaLibre = isset($validated['notas']) ? trim((string) $validated['notas']) : '';
+            $notaFinal = collect([$etiquetaQr, $notaLibre !== '' ? $notaLibre : null])
+                ->filter()
+                ->implode(' — ');
+
             $fichaje = $jornada->fichajes()->create([
                 'empleado_id' => $empleadoBloqueado->id,
                 'tipo' => $tipo,
@@ -289,7 +309,7 @@ class FichajeApiController extends Controller
                 'precision_gps' => $validated['precision_gps'] ?? null,
                 'gps_estado' => $gpsEstado,
                 'origen' => 'app_movil',
-                'notas' => $validated['notas'] ?? null,
+                'notas' => $notaFinal !== '' ? $notaFinal : null,
             ]);
 
             if ($tipo === 'pausa_fin' || $tipo === 'salida') {
