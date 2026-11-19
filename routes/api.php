@@ -96,4 +96,6 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function (): void {
     Route::delete('/vacaciones/{vacacion}', [ControlHorarioAdminController::class, 'destroyVacacion']);
     Route::put('/jornadas/{jornada}/corregir', [ControlHorarioAdminController::class, 'corregirJornada']);
     Route::get('/carteles-qr', [ControlHorarioAdminController::class, 'cartelesQr']);
+    Route::get('/informes/imprimir', [ControlHorarioAdminController::class, 'informeImprimir']);
+    Route::get('/informes/csv', [ControlHorarioAdminController::class, 'informeCsv']);
 });

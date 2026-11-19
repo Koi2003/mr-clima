@@ -9,6 +9,7 @@ use App\Models\AuditoriaFichaje;
 use App\Models\Empleado;
 use App\Models\Jornada;
 use App\Models\VacacionAusencia;
+use App\Services\InformeLaboralService;
 use App\Services\QrSvgGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -329,6 +330,45 @@ class ControlHorarioAdminController extends Controller
             'urlTaller' => $urlTaller,
             'svgTienda' => QrSvgGenerator::svg($urlTienda, 'Código QR fichaje Tienda Mister Clima'),
             'svgTaller' => QrSvgGenerator::svg($urlTaller, 'Código QR fichaje Taller Mister Clima'),
+        ]);
+    }
+
+    /**
+     * Devuelve la vista oficial A4 imprimible/PDF del registro horario mensual de un empleado.
+     */
+    public function informeImprimir(Request $request, InformeLaboralService $informeService): Response
+    {
+        $validated = $request->validate([
+            'empleado_id' => ['required', 'integer', 'exists:empleados,id'],
+            'mes' => ['required', 'date_format:Y-m'],
+        ]);
+
+        $empleado = Empleado::findOrFail((int) $validated['empleado_id']);
+
+        return response()->view(
+            'pdf.informe_fichajes_mes',
+            $informeService->generarDatosMes($empleado, $validated['mes'])
+        );
+    }
+
+    /**
+     * Descarga el registro horario mensual en formato CSV compatible con Excel en España.
+     */
+    public function informeCsv(Request $request, InformeLaboralService $informeService): Response
+    {
+        $validated = $request->validate([
+            'empleado_id' => ['required', 'integer', 'exists:empleados,id'],
+            'mes' => ['required', 'date_format:Y-m'],
+        ]);
+
+        $empleado = Empleado::findOrFail((int) $validated['empleado_id']);
+        $csv = $informeService->generarCsv($empleado, $validated['mes']);
+        $nombreArchivo = sprintf('registro-horario-%d-%s.csv', $empleado->id, $validated['mes']);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$nombreArchivo}\"",
+            'Cache-Control' => 'no-store, no-cache',
         ]);
     }
 }

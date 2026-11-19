@@ -1049,12 +1049,12 @@ function renderCuadranteMensual(data) {
   for (let d = 1; d <= diasMes; d += 1) {
     headHtml += `<th scope="col">${d}</th>`;
   }
-  headHtml += '<th scope="col">Horas Mes</th></tr>';
+  headHtml += '<th scope="col">Horas Mes</th><th scope="col">Informes</th></tr>';
   thead.innerHTML = headHtml;
 
   const emps = data.empleados_cuadrante || [];
   if (emps.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${diasMes + 2}" style="padding:1.5rem;color:var(--mc-text-muted)">Sin empleados activos.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${diasMes + 3}" style="padding:1.5rem;color:var(--mc-text-muted)">Sin empleados activos.</td></tr>`;
     return;
   }
 
@@ -1090,7 +1090,13 @@ function renderCuadranteMensual(data) {
           <small style="font-weight:500;color:var(--mc-text-secondary)">${emp.dias_restantes} / ${emp.dias_vacaciones_anuales} días vac.</small>
         </th>
         ${celdas}
-        <td style="font-weight:700;padding:.45rem .75rem">${formatMinutosCortos(emp.minutos_mes)}</td>
+        <td style="font-weight:700;padding:.45rem .75rem;white-space:nowrap">${formatMinutosCortos(emp.minutos_mes)}</td>
+        <td style="padding:.45rem .5rem;white-space:nowrap">
+          <div style="display:flex;gap:.35rem">
+            <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" onclick="openInformePdf(${Number(emp.id)})" title="Abrir informe A4 para imprimir o guardar en PDF">📄 PDF</button>
+            <button type="button" class="mc-btn mc-btn-secondary mc-btn-sm" onclick="downloadInformeCsv(${Number(emp.id)})" title="Descargar informe del mes para Excel (CSV)">📊 Excel</button>
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
@@ -1377,6 +1383,62 @@ async function openCartelesQr() {
   }
 }
 
+async function openInformePdf(empleadoId) {
+  // Abrir la pestaña dentro del clic evita que los navegadores bloqueen la ventana emergente
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast('Permite las ventanas emergentes para abrir el informe PDF', 'error');
+    return;
+  }
+  win.document.write('<p style="font-family:sans-serif;padding:1.5rem">Generando informe oficial...</p>');
+
+  const params = new URLSearchParams({
+    empleado_id: String(empleadoId),
+    mes: horarioMesActual,
+  });
+
+  const res = await fetch(`${API}/admin/informes/imprimir?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+
+  if (!res.ok) {
+    win.close();
+    showToast('No se pudo generar el informe oficial', 'error');
+    return;
+  }
+
+  const html = await res.text();
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
+async function downloadInformeCsv(empleadoId) {
+  const params = new URLSearchParams({
+    empleado_id: String(empleadoId),
+    mes: horarioMesActual,
+  });
+
+  const res = await fetch(`${API}/admin/informes/csv?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+
+  if (!res.ok) {
+    showToast('No se pudo descargar el archivo Excel (CSV)', 'error');
+    return;
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `registro-horario-${empleadoId}-${horarioMesActual}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function initServiceSelector() {
   document.querySelectorAll('.mc-service-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1455,6 +1517,8 @@ window.confirmDeleteAusenciaById = confirmDeleteAusenciaById;
 window.deleteAusencia = deleteAusencia;
 window.openCorregirModal = openCorregirModal;
 window.openCorregirModalById = openCorregirModalById;
+window.openInformePdf = openInformePdf;
+window.downloadInformeCsv = downloadInformeCsv;
 window.editarEmpleadoEnForm = editarEmpleadoEnForm;
 window.toggleEmpleadoActivo = toggleEmpleadoActivo;
 window.updatePedidoEstado = updatePedidoEstado;
