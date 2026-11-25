@@ -1,0 +1,19 @@
+{
+  "appId": "es.misterclima.fichajes",
+  "appName": "Mr. Clima Fichaje",
+  "webDir": "www",
+  "server": {
+    "url": "https://misterclima.es/fichar",
+    "cleartext": false,
+    "allowNavigation": [
+      "misterclima.es",
+      "*.misterclima.es"
+    ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#BC4A1F"
+    }
+  }
+}

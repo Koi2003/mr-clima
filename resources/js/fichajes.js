@@ -11,9 +11,14 @@ const BIO_STORAGE_PREFIX = 'mc-fichaje-bio-';
 
 const appEl = document.getElementById('fichaje-app');
 const API_BASE = appEl?.dataset.apiBase || '/api';
+const SW_URL = appEl?.dataset.swUrl || '/sw.js';
 const PUNTO_QR = appEl?.dataset.puntoQr || '';
 
+const NOTIF_IDS_GESTIONADOS = [4101, 4102, 4103, 4104, 4105, 4201];
+const NOTIF_SALIDA_HOY_ID = 4201;
+
 const els = {
+  btnInstalarPwa: document.getElementById('btn-instalar-pwa'),
   liveStatus: document.getElementById('fichaje-live-status'),
   alertBox: document.getElementById('fichaje-alert'),
   vistaCargando: document.getElementById('vista-cargando'),
@@ -669,6 +674,191 @@ async function renderEstadoPanel(data) {
   }
 
   mostrarVista('panel');
+  sincronizarRecordatoriosLocales(data);
+}
+
+/* ------ PWA (Service Worker + Instalación) y Notificaciones Locales APK ------ */
+
+function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator) || window.Capacitor?.isNativePlatform?.()) {
+    return;
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(SW_URL).catch(() => null);
+  });
+}
+
+function inicializarInstalacionPwa() {
+  const btn = els.btnInstalarPwa;
+  if (!btn || window.Capacitor?.isNativePlatform?.()) return;
+
+  const soportaWebInstall = typeof Navigator.prototype.install === 'function';
+  let deferredInstallPrompt;
+
+  if (soportaWebInstall) {
+    btn.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (!soportaWebInstall) {
+      btn.hidden = false;
+    }
+  });
+
+  btn.addEventListener('click', async () => {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    btn.setAttribute('aria-disabled', 'true');
+
+    try {
+      if (soportaWebInstall) {
+        await navigator.install();
+        anunciarEstado('Aplicación instalada correctamente.');
+        btn.hidden = true;
+      } else if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = undefined;
+        await promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
+        if (outcome === 'accepted') {
+          anunciarEstado('Aplicación instalada correctamente.');
+        }
+        if (!deferredInstallPrompt) {
+          btn.hidden = true;
+        }
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        mostrarAlerta('No se pudo iniciar la instalación de la app.');
+      }
+    } finally {
+      btn.removeAttribute('aria-disabled');
+    }
+  });
+}
+
+function obtenerPluginNotificacionesLocales() {
+  return window.Capacitor?.Plugins?.LocalNotifications || null;
+}
+
+function sumarCincoMinutos(hhmm) {
+  if (!hhmm || typeof hhmm !== 'string' || !/^\d{2}:\d{2}/.test(hhmm)) {
+    return null;
+  }
+  const [horas, minutos] = hhmm.slice(0, 5).split(':').map(Number);
+  if (Number.isNaN(horas) || Number.isNaN(minutos)) return null;
+
+  const total = horas * 60 + minutos + 5;
+  return {
+    hour: Math.floor(total / 60) % 24,
+    minute: total % 60,
+  };
+}
+
+async function cancelarRecordatoriosLocales() {
+  const plugin = obtenerPluginNotificacionesLocales();
+  if (!plugin) return;
+
+  try {
+    await plugin.cancel({
+      notifications: NOTIF_IDS_GESTIONADOS.map((id) => ({ id })),
+    });
+  } catch {
+    // Ignorar si el sistema operativo no tiene permisos concedidos aún.
+  }
+}
+
+async function sincronizarRecordatoriosLocales(data) {
+  const plugin = obtenerPluginNotificacionesLocales();
+  if (!plugin || !data) return;
+
+  try {
+    let permiso = await plugin.checkPermissions();
+    if (permiso?.display === 'prompt' || permiso?.display === 'prompt-with-rationale') {
+      permiso = await plugin.requestPermissions();
+    }
+    if (permiso?.display !== 'granted') return;
+
+    await cancelarRecordatoriosLocales();
+
+    const estado = data.estado_actual;
+    // Durante vacaciones, bajas o asuntos propios no debe sonar ningún recordatorio.
+    if (estado === 'vacaciones') {
+      return;
+    }
+
+    const ahora = new Date();
+    const notificaciones = [];
+    const entradaMas5 = sumarCincoMinutos(data.horario_habitual?.hora_entrada);
+    const salidaMas5 = sumarCincoMinutos(data.horario_habitual?.hora_salida);
+
+    // 1. Próximos 5 días laborables (Lunes a Viernes) para recordar la entrada (+5 min).
+    // Si hoy ya fichó o completó turno, empezamos desde mañana para no molestar hoy.
+    if (entradaMas5) {
+      let diasRevisados = 0;
+      let offsetDias = estado === 'fuera_turno' ? 0 : 1;
+
+      while (notificaciones.length < 5 && diasRevisados < 14) {
+        const candidato = new Date(
+          ahora.getFullYear(),
+          ahora.getMonth(),
+          ahora.getDate() + offsetDias,
+          entradaMas5.hour,
+          entradaMas5.minute,
+          0,
+          0,
+        );
+        const diaSemana = candidato.getDay(); // 1 = Lunes ... 5 = Viernes
+
+        if (diaSemana >= 1 && diaSemana <= 5 && candidato.getTime() > ahora.getTime()) {
+          notificaciones.push({
+            id: 4101 + notificaciones.length,
+            title: '¿Has fichado la entrada?',
+            body: 'Recuerda iniciar tu jornada en la app de Mr. Clima.',
+            schedule: {
+              at: candidato,
+              allowWhileIdle: true,
+            },
+          });
+        }
+
+        offsetDias += 1;
+        diasRevisados += 1;
+      }
+    }
+
+    // 2. Si tiene la jornada abierta hoy (en curso o pausa), programar aviso de salida (+5 min).
+    if ((estado === 'en_curso' || estado === 'en_pausa') && salidaMas5) {
+      const avisoSalidaHoy = new Date(
+        ahora.getFullYear(),
+        ahora.getMonth(),
+        ahora.getDate(),
+        salidaMas5.hour,
+        salidaMas5.minute,
+        0,
+        0,
+      );
+
+      if (avisoSalidaHoy.getTime() > ahora.getTime()) {
+        notificaciones.push({
+          id: NOTIF_SALIDA_HOY_ID,
+          title: '¿Ya has terminado hoy?',
+          body: 'Recuerda finalizar tu jornada en Mr. Clima si ya has salido.',
+          schedule: {
+            at: avisoSalidaHoy,
+            allowWhileIdle: true,
+          },
+        });
+      }
+    }
+
+    if (notificaciones.length > 0) {
+      await plugin.schedule({ notifications: notificaciones });
+    }
+  } catch {
+    // Silenciar fallos nativos para no bloquear nunca la pantalla de fichaje.
+  }
 }
 
 async function cargarEstadoPanel() {
@@ -688,6 +878,7 @@ async function cargarEstadoPanel() {
 
 function cerrarSesionLocal() {
   detenerCronometro();
+  cancelarRecordatoriosLocales();
   authToken = '';
   estadoActualPayload = null;
   localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -775,6 +966,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ------ Arranque ------ */
+registrarServiceWorker();
+inicializarInstalacionPwa();
+
 if (authToken) {
   cargarEstadoPanel();
 } else {

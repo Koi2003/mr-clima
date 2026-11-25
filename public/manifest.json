@@ -1,0 +1,21 @@
+{
+  "id": "./fichar",
+  "name": "Mr. Clima Fichaje",
+  "short_name": "Fichaje",
+  "description": "Control horario y vacaciones de Mister Clima S.L.",
+  "lang": "es",
+  "start_url": "./fichar",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F3",
+  "theme_color": "#BC4A1F",
+  "icons": [
+    {
+      "src": "images/logo-mrclima-isotipo.png",
+      "sizes": "228x243",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#BC4A1F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Fichaje">
     <meta name="robots" content="noindex, nofollow">
     <title>Control Horario | Mr. Clima</title>
 
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-mrclima-isotipo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-mrclima-isotipo.png') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +31,7 @@
 <div id="fichaje-app"
      class="mc-fichar-app"
      data-api-base="{{ url('/api') }}"
+     data-sw-url="{{ asset('sw.js') }}"
      data-punto-qr="{{ $puntoQr }}">
 
     <header class="mc-fichar-header">
@@ -37,11 +43,16 @@
             </div>
         </div>
 
-        @if ($puntoQr !== '')
-            <span class="mc-fichar-pill mc-fichar-pill-qr">
-                QR {{ $puntoQr === 'tienda' ? 'Tienda' : 'Taller' }}
-            </span>
-        @endif
+        <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+            <button type="button" id="btn-instalar-pwa" class="mc-btn mc-btn-secondary mc-btn-sm" hidden style="padding:.35rem .65rem;font-size:.78rem">
+                Instalar app
+            </button>
+            @if ($puntoQr !== '')
+                <span class="mc-fichar-pill mc-fichar-pill-qr">
+                    QR {{ $puntoQr === 'tienda' ? 'Tienda' : 'Taller' }}
+                </span>
+            @endif
+        </div>
     </header>
 
     <div id="fichaje-live-status" class="mc-visually-hidden" aria-live="polite" aria-atomic="true"></div>
