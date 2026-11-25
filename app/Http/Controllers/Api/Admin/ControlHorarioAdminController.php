@@ -236,8 +236,8 @@ class ControlHorarioAdminController extends Controller
             ], 409);
         }
 
-        $diasNaturales = Carbon::parse($validated['fecha_inicio'])
-            ->diffInDays(Carbon::parse($validated['fecha_fin'])) + 1;
+        $diasNaturales = (int) round(Carbon::parse($validated['fecha_inicio'])
+            ->diffInDays(Carbon::parse($validated['fecha_fin']))) + 1;
 
         $vacacion = VacacionAusencia::create([
             'empleado_id' => $validated['empleado_id'],

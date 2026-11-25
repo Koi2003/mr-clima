@@ -30,6 +30,8 @@ class InformeFichajesTest extends TestCase
     {
         $this->getJson('/api/admin/informes/imprimir?empleado_id=1&mes=2026-11')->assertStatus(401);
         $this->getJson('/api/admin/informes/csv?empleado_id=1&mes=2026-11')->assertStatus(401);
+        // Petición directa desde navegador sin cabecera Accept: application/json tampoco debe dar 500
+        $this->get('/api/admin/informes/imprimir?empleado_id=1&mes=2026-11')->assertStatus(401);
     }
 
     public function test_genera_vista_oficial_a4_con_datos_fiscales_jornadas_vacaciones_y_firmas(): void

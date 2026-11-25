@@ -545,6 +545,24 @@
     </form>
 </dialog>
 
+<!-- DIALOGO: VISOR DE INFORMES OFICIALES A4 Y CARTELES QR -->
+<dialog id="dialog-admin-visor" class="mc-dialog mc-dialog-visor" closedby="any" aria-labelledby="dialog-visor-titulo">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
+        <h1 id="dialog-visor-titulo" style="font-size:1.05rem;margin:0">Vista previa A4</h1>
+        <div style="display:flex;align-items:center;gap:.5rem">
+            <button type="button" class="mc-btn mc-btn-primary mc-btn-sm" id="btn-visor-imprimir" autofocus>
+                <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+            </button>
+            <form method="dialog" style="margin:0">
+                <button type="submit" value="close" class="mc-btn mc-btn-secondary mc-btn-sm">Cerrar</button>
+            </form>
+        </div>
+    </div>
+    <iframe id="visor-imprimible-frame"
+            title="Vista previa del documento oficial A4"
+            style="width:100%;height:76vh;border:1px solid var(--mc-border);border-radius:var(--mc-radius);background:#FFFFFF"></iframe>
+</dialog>
+
 <footer class="mc-footer" style="padding:1.5rem 0">
     <div class="mc-container" style="text-align:center;font-size:.8rem;color:var(--mc-text-muted)">
         <p>© {{ date('Y') }} Mr. Clima — Panel de Gestión Interna</p>

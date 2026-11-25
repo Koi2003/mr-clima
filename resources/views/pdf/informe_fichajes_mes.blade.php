@@ -314,7 +314,7 @@
       Documento oficial listo para imprimir o guardar en PDF (formato A4 vertical).
     </div>
     <div class="toolbar-actions">
-      <button type="button" class="btn" onclick="window.close()">Cerrar</button>
+      <button type="button" class="btn" onclick="if(window.frameElement){window.parent.document.getElementById('dialog-admin-visor')?.close();}else{window.close();}">Cerrar</button>
       <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>
   </div>

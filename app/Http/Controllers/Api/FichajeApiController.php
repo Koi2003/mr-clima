@@ -359,7 +359,7 @@ class FichajeApiController extends Controller
         $inicioTrabajo = null;
         $finTrabajo = null;
         $inicioPausa = null;
-        $segundosPausa = 0;
+        $segundosPausa = 0.0;
 
         foreach ($jornada->fichajes as $fichaje) {
             if ($fichaje->tipo === 'entrada' && $inicioTrabajo === null) {
@@ -367,11 +367,11 @@ class FichajeApiController extends Controller
             } elseif ($fichaje->tipo === 'pausa_inicio' && $inicioPausa === null) {
                 $inicioPausa = $fichaje->fecha_hora_servidor;
             } elseif ($fichaje->tipo === 'pausa_fin' && $inicioPausa !== null) {
-                $segundosPausa += max(0, $inicioPausa->diffInSeconds($fichaje->fecha_hora_servidor, false));
+                $segundosPausa += max(0.0, (float) $inicioPausa->diffInSeconds($fichaje->fecha_hora_servidor, false));
                 $inicioPausa = null;
             } elseif ($fichaje->tipo === 'salida') {
                 if ($inicioPausa !== null) {
-                    $segundosPausa += max(0, $inicioPausa->diffInSeconds($fichaje->fecha_hora_servidor, false));
+                    $segundosPausa += max(0.0, (float) $inicioPausa->diffInSeconds($fichaje->fecha_hora_servidor, false));
                     $inicioPausa = null;
                 }
                 $finTrabajo = $fichaje->fecha_hora_servidor;
@@ -385,11 +385,12 @@ class FichajeApiController extends Controller
         $hasta = $finTrabajo ?? $ahora;
 
         if ($inicioPausa !== null && $finTrabajo === null) {
-            $segundosPausa += max(0, $inicioPausa->diffInSeconds($ahora, false));
+            $segundosPausa += max(0.0, (float) $inicioPausa->diffInSeconds($ahora, false));
         }
 
-        $segundosBrutos = max(0, $inicioTrabajo->diffInSeconds($hasta, false));
+        $segundosBrutos = max(0.0, (float) $inicioTrabajo->diffInSeconds($hasta, false));
 
-        return max(0, $segundosBrutos - $segundosPausa);
+        // Carbon 3 devuelve float en diffInSeconds(); con strict_types=1 hay que convertir a int.
+        return max(0, (int) floor($segundosBrutos - $segundosPausa));
     }
 }

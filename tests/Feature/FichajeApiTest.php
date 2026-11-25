@@ -163,6 +163,14 @@ class FichajeApiTest extends TestCase
             ->assertStatus(201)
             ->assertJsonPath('jornada.estado', 'en_curso');
 
+        // Consulta en vivo con microsegundos reales tras iniciar jornada (regresión Carbon 3 float)
+        Carbon::setTestNow('2026-11-16 08:01:05.432100');
+        $this->withToken($token)
+            ->getJson('/api/fichajes/estado')
+            ->assertStatus(200)
+            ->assertJsonPath('estado_actual', 'en_curso')
+            ->assertJsonPath('segundos_trabajados_hoy', 65);
+
         // 14:00 Inicio pausa
         Carbon::setTestNow('2026-11-16 14:00:00');
         $this->withToken($token)
@@ -172,6 +180,13 @@ class FichajeApiTest extends TestCase
             ])
             ->assertStatus(201)
             ->assertJsonPath('jornada.estado', 'en_pausa');
+
+        Carbon::setTestNow('2026-11-16 14:10:00.789000');
+        $this->withToken($token)
+            ->getJson('/api/fichajes/estado')
+            ->assertStatus(200)
+            ->assertJsonPath('estado_actual', 'en_pausa')
+            ->assertJsonPath('segundos_trabajados_hoy', 21600);
 
         // 14:30 Fin pausa
         Carbon::setTestNow('2026-11-16 14:30:00');
@@ -195,6 +210,12 @@ class FichajeApiTest extends TestCase
             ->assertJsonPath('jornada.estado', 'completada')
             ->assertJsonPath('jornada.minutos_pausa', 30)
             ->assertJsonPath('jornada.minutos_trabajados', 480);
+
+        $this->withToken($token)
+            ->getJson('/api/fichajes/estado')
+            ->assertStatus(200)
+            ->assertJsonPath('estado_actual', 'completada')
+            ->assertJsonPath('segundos_trabajados_hoy', 28800);
     }
 
     public function test_rechaza_transiciones_de_estado_invalidas_con_409(): void

@@ -1759,3 +1759,9 @@ dialog.mc-dialog-wide {
   max-height: 90vh;
   overflow-y: auto;
 }
+
+dialog.mc-dialog-visor {
+  width: min(96vw, 900px);
+  max-height: 94vh;
+  padding: 1rem 1.15rem;
+}

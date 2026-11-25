@@ -1366,6 +1366,29 @@ async function toggleEmpleadoActivo(id, activo) {
   }
 }
 
+function abrirVisorImprimible(html, titulo) {
+  const dlg = document.getElementById('dialog-admin-visor');
+  const frame = document.getElementById('visor-imprimible-frame');
+  const tituloEl = document.getElementById('dialog-visor-titulo');
+
+  if (!dlg || !frame) {
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
+    return;
+  }
+
+  if (tituloEl) tituloEl.textContent = titulo;
+  frame.srcdoc = html;
+  dlg.returnValue = '';
+  if (!dlg.open) {
+    dlg.showModal();
+  }
+}
+
 async function openCartelesQr() {
   const res = await fetch(`${API}/admin/carteles-qr`, {
     headers: { Authorization: `Bearer ${adminToken}` },
@@ -1375,23 +1398,10 @@ async function openCartelesQr() {
     return;
   }
   const html = await res.text();
-  const win = window.open('', '_blank');
-  if (win) {
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-  }
+  abrirVisorImprimible(html, 'Carteles QR — Tienda y Taller (A4)');
 }
 
 async function openInformePdf(empleadoId) {
-  // Abrir la pestaña dentro del clic evita que los navegadores bloqueen la ventana emergente
-  const win = window.open('', '_blank');
-  if (!win) {
-    showToast('Permite las ventanas emergentes para abrir el informe PDF', 'error');
-    return;
-  }
-  win.document.write('<p style="font-family:sans-serif;padding:1.5rem">Generando informe oficial...</p>');
-
   const params = new URLSearchParams({
     empleado_id: String(empleadoId),
     mes: horarioMesActual,
@@ -1402,15 +1412,12 @@ async function openInformePdf(empleadoId) {
   });
 
   if (!res.ok) {
-    win.close();
     showToast('No se pudo generar el informe oficial', 'error');
     return;
   }
 
   const html = await res.text();
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  abrirVisorImprimible(html, `Registro Diario de Jornada (${horarioMesActual})`);
 }
 
 async function downloadInformeCsv(empleadoId) {
@@ -1487,6 +1494,26 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-abrir-empleados')?.addEventListener('click', openEmpleadosModal);
   document.getElementById('btn-abrir-carteles-qr')?.addEventListener('click', openCartelesQr);
   document.getElementById('btn-emp-reset-form')?.addEventListener('click', resetEmpleadoForm);
+  document.getElementById('btn-visor-imprimir')?.addEventListener('click', () => {
+    const frame = document.getElementById('visor-imprimible-frame');
+    frame?.contentWindow?.focus();
+    frame?.contentWindow?.print();
+  });
+  document.getElementById('dialog-admin-visor')?.addEventListener('close', (e) => {
+    e.currentTarget.returnValue = '';
+  });
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e, dialog) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+    }
+  }
 
   document.getElementById('form-admin-ausencia')?.addEventListener('submit', submitAusenciaForm);
   document.getElementById('form-admin-corregir')?.addEventListener('submit', submitCorregirForm);
