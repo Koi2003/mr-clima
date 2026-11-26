@@ -69,15 +69,26 @@ Abre `android/app/src/main/AndroidManifest.xml` dentro de `MrClima-APK` y verifi
 
 > **Nota sobre la huella dactilar:** El acceso rápido con huella usa WebAuthn del navegador seguro sobre HTTPS (`https://misterclima.es`). Si en algún dispositivo WebView restringe WebAuthn embebido, el teclado PIN de 4 a 6 dígitos sigue funcionando siempre y mantiene la sesión iniciada en el móvil.
 
-### 5. Compilar el `.apk` desde Android Studio
+### 5. Compilar el `.apk` (por consola con Gradle o desde Android Studio)
 
-1. Ejecuta `npx cap open android` para abrir el proyecto en Android Studio.
-2. Espera a que termine la sincronización de Gradle.
-3. Para generar un APK firmado para instalar en los móviles de la plantilla:
-   - Menú **Build → Generate Signed App Bundle or APK…**
-   - Elige **APK** → **Create new…** para crear tu almacén de claves (`mrclima-fichajes.jks`, guárdalo en `Documentos\MrClima-Datos\` junto al resto de credenciales y **nunca** dentro de `htdocs`).
-   - Selecciona la variante `release` y pulsa **Create**.
-4. Renombra el archivo generado (`app-release.apk`) a `MrClima-Fichaje.apk`.
+- **Desde consola (sin abrir Android Studio):**
+  1. Añade al inicio de `android/settings.gradle` el autodescargador de JDK 21 (necesario si tu Windows tiene Java 22/23+):
+     ```groovy
+     plugins {
+         id 'org.gradle.toolchains.foojay-resolver-convention' version '0.10.0'
+     }
+     ```
+  2. (Solo para pruebas en red Wi-Fi local sin HTTPS, ej. `http://192.168.1.X/Misclim/public/fichar`): añade `android:usesCleartextTraffic="true"` en `<application ...>` dentro de `AndroidManifest.xml`. En producción con `https://misterclima.es/fichar` no hace falta.
+  3. Compila desde `Documentos\MrClima-APK\android`:
+     ```powershell
+     .\gradlew.bat assembleDebug --no-daemon
+     ```
+     El APK instalable queda en `android\app\build\outputs\apk\debug\app-debug.apk`.
+
+- **Desde Android Studio (APK firmado `release`):**
+  1. Ejecuta `npx cap open android` para abrir el proyecto en Android Studio.
+  2. Menú **Build → Generate Signed App Bundle or APK…** → **APK** → crea tu almacén de claves (`mrclima-fichajes.jks` en `Documentos\MrClima-Datos\`, **nunca** dentro de `htdocs`) y genera la variante `release`.
+  3. Renombra el archivo generado a `MrClima-Fichaje.apk`.
 
 ### 6. Instalación y puesta en marcha en los móviles
 
