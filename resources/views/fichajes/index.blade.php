@@ -142,9 +142,14 @@
                         </div>
                     </div>
 
-                    <button type="button" id="btn-cambiar-usuario" class="mc-btn mc-btn-secondary mc-btn-sm" style="padding:.4rem .7rem;font-size:.8rem">
-                        Cambiar de usuario
-                    </button>
+                    <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+                        <button type="button" id="btn-refrescar-estado" class="mc-btn mc-btn-secondary mc-btn-sm" style="padding:.4rem .65rem;font-size:.8rem">
+                            Actualizar
+                        </button>
+                        <button type="button" id="btn-cambiar-usuario" class="mc-btn mc-btn-secondary mc-btn-sm" style="padding:.4rem .7rem;font-size:.8rem">
+                            Cambiar de usuario
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -276,6 +281,7 @@
     </dialog>
 
     <footer class="mc-fichar-footer">
+        <p id="fichaje-recordatorio-info" hidden style="margin-bottom:.65rem;font-weight:600;color:var(--mc-accent)"></p>
         <p>¿Has fichado por error o tienes un problema?</p>
         <div class="mc-fichar-support-links">
             <a href="tel:965700947" class="mc-fichar-support-link">

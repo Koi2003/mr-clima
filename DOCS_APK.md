@@ -65,6 +65,7 @@ Abre `android/app/src/main/AndroidManifest.xml` dentro de `MrClima-APK` y verifi
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+<uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 ```
 
 > **Nota sobre la huella dactilar:** El acceso rápido con huella usa WebAuthn del navegador seguro sobre HTTPS (`https://misterclima.es`). Si en algún dispositivo WebView restringe WebAuthn embebido, el teclado PIN de 4 a 6 dígitos sigue funcionando siempre y mantiene la sesión iniciada en el móvil.

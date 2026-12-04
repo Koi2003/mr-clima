@@ -16,9 +16,11 @@ const PUNTO_QR = appEl?.dataset.puntoQr || '';
 
 const NOTIF_IDS_GESTIONADOS = [4101, 4102, 4103, 4104, 4105, 4201];
 const NOTIF_SALIDA_HOY_ID = 4201;
+const NOTIF_CHANNEL_ID = 'mrclima_fichajes_alta';
 
 const els = {
   btnInstalarPwa: document.getElementById('btn-instalar-pwa'),
+  recordatorioInfo: document.getElementById('fichaje-recordatorio-info'),
   liveStatus: document.getElementById('fichaje-live-status'),
   alertBox: document.getElementById('fichaje-alert'),
   vistaCargando: document.getElementById('vista-cargando'),
@@ -42,6 +44,7 @@ const els = {
   panelSaludo: document.getElementById('panel-saludo'),
   panelPuesto: document.getElementById('panel-puesto'),
   panelBadgeEstado: document.getElementById('panel-badge-estado'),
+  btnRefrescarEstado: document.getElementById('btn-refrescar-estado'),
   btnCambiarUsuario: document.getElementById('btn-cambiar-usuario'),
 
   bannerVincularHuella: document.getElementById('banner-vincular-huella'),
@@ -757,6 +760,10 @@ function sumarCincoMinutos(hhmm) {
 }
 
 async function cancelarRecordatoriosLocales() {
+  if (els.recordatorioInfo) {
+    els.recordatorioInfo.hidden = true;
+    els.recordatorioInfo.textContent = '';
+  }
   const plugin = obtenerPluginNotificacionesLocales();
   if (!plugin) return;
 
@@ -769,6 +776,19 @@ async function cancelarRecordatoriosLocales() {
   }
 }
 
+function formatearFechaAvisoCorto(fecha, ahora) {
+  const hh = String(fecha.getHours()).padStart(2, '0');
+  const mm = String(fecha.getMinutes()).padStart(2, '0');
+  const esHoy =
+    fecha.getFullYear() === ahora.getFullYear() &&
+    fecha.getMonth() === ahora.getMonth() &&
+    fecha.getDate() === ahora.getDate();
+
+  if (esHoy) return `hoy a las ${hh}:${mm}`;
+  const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  return `${dias[fecha.getDay()]} a las ${hh}:${mm}`;
+}
+
 async function sincronizarRecordatoriosLocales(data) {
   const plugin = obtenerPluginNotificacionesLocales();
   if (!plugin || !data) return;
@@ -778,7 +798,24 @@ async function sincronizarRecordatoriosLocales(data) {
     if (permiso?.display === 'prompt' || permiso?.display === 'prompt-with-rationale') {
       permiso = await plugin.requestPermissions();
     }
-    if (permiso?.display !== 'granted') return;
+    if (permiso?.display !== 'granted') {
+      if (els.recordatorioInfo) {
+        els.recordatorioInfo.textContent = 'Activa el permiso de Notificaciones en Ajustes para recibir avisos.';
+        els.recordatorioInfo.hidden = false;
+      }
+      return;
+    }
+
+    if (typeof plugin.createChannel === 'function') {
+      await plugin.createChannel({
+        id: NOTIF_CHANNEL_ID,
+        name: 'Avisos de Entrada y Salida',
+        description: 'Recordatorios de fichaje de Mister Clima',
+        importance: 5,
+        visibility: 1,
+        vibration: true,
+      }).catch(() => null);
+    }
 
     await cancelarRecordatoriosLocales();
 
@@ -790,6 +827,7 @@ async function sincronizarRecordatoriosLocales(data) {
 
     const ahora = new Date();
     const notificaciones = [];
+    let proximoAvisoVisible = null;
     const entradaMas5 = sumarCincoMinutos(data.horario_habitual?.hora_entrada);
     const salidaMas5 = sumarCincoMinutos(data.horario_habitual?.hora_salida);
 
@@ -812,10 +850,12 @@ async function sincronizarRecordatoriosLocales(data) {
         const diaSemana = candidato.getDay(); // 1 = Lunes ... 5 = Viernes
 
         if (diaSemana >= 1 && diaSemana <= 5 && candidato.getTime() > ahora.getTime()) {
+          if (!proximoAvisoVisible) proximoAvisoVisible = candidato;
           notificaciones.push({
             id: 4101 + notificaciones.length,
             title: '¿Has fichado la entrada?',
             body: 'Recuerda iniciar tu jornada en la app de Mr. Clima.',
+            channelId: NOTIF_CHANNEL_ID,
             schedule: {
               at: candidato,
               allowWhileIdle: true,
@@ -841,10 +881,12 @@ async function sincronizarRecordatoriosLocales(data) {
       );
 
       if (avisoSalidaHoy.getTime() > ahora.getTime()) {
+        proximoAvisoVisible = avisoSalidaHoy;
         notificaciones.push({
           id: NOTIF_SALIDA_HOY_ID,
           title: '¿Ya has terminado hoy?',
           body: 'Recuerda finalizar tu jornada en Mr. Clima si ya has salido.',
+          channelId: NOTIF_CHANNEL_ID,
           schedule: {
             at: avisoSalidaHoy,
             allowWhileIdle: true,
@@ -855,6 +897,10 @@ async function sincronizarRecordatoriosLocales(data) {
 
     if (notificaciones.length > 0) {
       await plugin.schedule({ notifications: notificaciones });
+      if (els.recordatorioInfo && proximoAvisoVisible) {
+        els.recordatorioInfo.textContent = `Recordatorio activo en este móvil: ${formatearFechaAvisoCorto(proximoAvisoVisible, ahora)}`;
+        els.recordatorioInfo.hidden = false;
+      }
     }
   } catch {
     // Silenciar fallos nativos para no bloquear nunca la pantalla de fichaje.
@@ -924,6 +970,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+els.btnRefrescarEstado?.addEventListener('click', () => {
+  if (authToken) cargarEstadoPanel();
+});
+
 els.btnCambiarUsuario?.addEventListener('click', async () => {
   if (authToken) {
     await apiFetch('POST', '/fichajes/logout', null, true).catch(() => null);
@@ -959,11 +1009,23 @@ els.dialogSalida?.addEventListener('close', () => {
   }
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && authToken && !els.vistaPanel.hidden) {
+let ultimoSyncAutoMs = 0;
+function refrescarAlVolver() {
+  const ahoraMs = Date.now();
+  if (ahoraMs - ultimoSyncAutoMs < 2500) return;
+  if (authToken && !els.vistaPanel.hidden) {
+    ultimoSyncAutoMs = ahoraMs;
     cargarEstadoPanel();
   }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    refrescarAlVolver();
+  }
 });
+window.addEventListener('focus', refrescarAlVolver);
+window.addEventListener('pageshow', refrescarAlVolver);
 
 /* ------ Arranque ------ */
 registrarServiceWorker();
