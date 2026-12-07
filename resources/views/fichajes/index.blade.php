@@ -281,7 +281,12 @@
     </dialog>
 
     <footer class="mc-fichar-footer">
-        <p id="fichaje-recordatorio-info" hidden style="margin-bottom:.65rem;font-weight:600;color:var(--mc-accent)"></p>
+        <p id="fichaje-recordatorio-info" hidden style="margin-bottom:.45rem;font-weight:600;color:var(--mc-accent)"></p>
+        <div id="fichaje-probar-aviso-wrap" hidden style="margin-bottom:.75rem">
+            <button type="button" id="btn-probar-aviso-local" class="mc-btn mc-btn-secondary mc-btn-sm" style="padding:.32rem .7rem;font-size:.78rem">
+                Probar notificación de entrada (en 5 s)
+            </button>
+        </div>
         <p>¿Has fichado por error o tienes un problema?</p>
         <div class="mc-fichar-support-links">
             <a href="tel:965700947" class="mc-fichar-support-link">

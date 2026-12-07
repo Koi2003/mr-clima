@@ -16,11 +16,15 @@ const PUNTO_QR = appEl?.dataset.puntoQr || '';
 
 const NOTIF_IDS_GESTIONADOS = [4101, 4102, 4103, 4104, 4105, 4201];
 const NOTIF_SALIDA_HOY_ID = 4201;
-const NOTIF_CHANNEL_ID = 'mrclima_fichajes_alta';
+const NOTIF_TEST_ID = 4299;
+// En Android NotificationChannel el máximo válido es IMPORTANCE_HIGH = 4 (5 lanza excepción y deja el canal sin crear).
+const NOTIF_CHANNEL_ID = 'mrclima_avisos_v2';
 
 const els = {
   btnInstalarPwa: document.getElementById('btn-instalar-pwa'),
   recordatorioInfo: document.getElementById('fichaje-recordatorio-info'),
+  probarAvisoWrap: document.getElementById('fichaje-probar-aviso-wrap'),
+  btnProbarAvisoLocal: document.getElementById('btn-probar-aviso-local'),
   liveStatus: document.getElementById('fichaje-live-status'),
   alertBox: document.getElementById('fichaje-alert'),
   vistaCargando: document.getElementById('vista-cargando'),
@@ -789,9 +793,69 @@ function formatearFechaAvisoCorto(fecha, ahora) {
   return `${dias[fecha.getDay()]} a las ${hh}:${mm}`;
 }
 
+async function asegurarCanalNotificaciones(plugin) {
+  if (typeof plugin.createChannel !== 'function') return false;
+  try {
+    await plugin.createChannel({
+      id: NOTIF_CHANNEL_ID,
+      name: 'Avisos de Entrada y Salida',
+      description: 'Recordatorios de fichaje de Mister Clima',
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function probarNotificacionEntrada5s() {
+  const plugin = obtenerPluginNotificacionesLocales();
+  if (!plugin) return;
+
+  try {
+    let permiso = await plugin.checkPermissions();
+    if (permiso?.display === 'prompt' || permiso?.display === 'prompt-with-rationale') {
+      permiso = await plugin.requestPermissions();
+    }
+    if (permiso?.display !== 'granted') {
+      mostrarAlerta('Permiso de notificaciones desactivado en Ajustes de Android.');
+      return;
+    }
+
+    const usarCanal = await asegurarCanalNotificaciones(plugin);
+    const disparo = new Date(Date.now() + 5000);
+    const notif = {
+      id: NOTIF_TEST_ID,
+      title: '¿Has fichado la entrada?',
+      body: 'Recuerda iniciar tu jornada en la app de Mr. Clima.',
+      schedule: {
+        at: disparo,
+        allowWhileIdle: true,
+      },
+    };
+    if (usarCanal) {
+      notif.channelId = NOTIF_CHANNEL_ID;
+    }
+
+    await plugin.schedule({ notifications: [notif] });
+    if (els.recordatorioInfo) {
+      els.recordatorioInfo.textContent = 'Prueba enviada: bloquea o sal de la app, sonará en 5 segundos...';
+      els.recordatorioInfo.hidden = false;
+    }
+  } catch (err) {
+    mostrarAlerta(`Error al programar aviso en Android: ${err?.message || 'desconocido'}`);
+  }
+}
+
 async function sincronizarRecordatoriosLocales(data) {
   const plugin = obtenerPluginNotificacionesLocales();
   if (!plugin || !data) return;
+
+  if (els.probarAvisoWrap) {
+    els.probarAvisoWrap.hidden = false;
+  }
 
   try {
     let permiso = await plugin.checkPermissions();
@@ -806,16 +870,7 @@ async function sincronizarRecordatoriosLocales(data) {
       return;
     }
 
-    if (typeof plugin.createChannel === 'function') {
-      await plugin.createChannel({
-        id: NOTIF_CHANNEL_ID,
-        name: 'Avisos de Entrada y Salida',
-        description: 'Recordatorios de fichaje de Mister Clima',
-        importance: 5,
-        visibility: 1,
-        vibration: true,
-      }).catch(() => null);
-    }
+    const usarCanal = await asegurarCanalNotificaciones(plugin);
 
     await cancelarRecordatoriosLocales();
 
@@ -851,16 +906,17 @@ async function sincronizarRecordatoriosLocales(data) {
 
         if (diaSemana >= 1 && diaSemana <= 5 && candidato.getTime() > ahora.getTime()) {
           if (!proximoAvisoVisible) proximoAvisoVisible = candidato;
-          notificaciones.push({
+          const item = {
             id: 4101 + notificaciones.length,
             title: '¿Has fichado la entrada?',
             body: 'Recuerda iniciar tu jornada en la app de Mr. Clima.',
-            channelId: NOTIF_CHANNEL_ID,
             schedule: {
               at: candidato,
               allowWhileIdle: true,
             },
-          });
+          };
+          if (usarCanal) item.channelId = NOTIF_CHANNEL_ID;
+          notificaciones.push(item);
         }
 
         offsetDias += 1;
@@ -882,16 +938,17 @@ async function sincronizarRecordatoriosLocales(data) {
 
       if (avisoSalidaHoy.getTime() > ahora.getTime()) {
         proximoAvisoVisible = avisoSalidaHoy;
-        notificaciones.push({
+        const itemSalida = {
           id: NOTIF_SALIDA_HOY_ID,
           title: '¿Ya has terminado hoy?',
           body: 'Recuerda finalizar tu jornada en Mr. Clima si ya has salido.',
-          channelId: NOTIF_CHANNEL_ID,
           schedule: {
             at: avisoSalidaHoy,
             allowWhileIdle: true,
           },
-        });
+        };
+        if (usarCanal) itemSalida.channelId = NOTIF_CHANNEL_ID;
+        notificaciones.push(itemSalida);
       }
     }
 
@@ -902,8 +959,11 @@ async function sincronizarRecordatoriosLocales(data) {
         els.recordatorioInfo.hidden = false;
       }
     }
-  } catch {
-    // Silenciar fallos nativos para no bloquear nunca la pantalla de fichaje.
+  } catch (err) {
+    if (els.recordatorioInfo) {
+      els.recordatorioInfo.textContent = `Aviso local no disponible: ${err?.message || 'revisa permisos de alarma'}`;
+      els.recordatorioInfo.hidden = false;
+    }
   }
 }
 
@@ -973,6 +1033,7 @@ document.addEventListener('keydown', (e) => {
 els.btnRefrescarEstado?.addEventListener('click', () => {
   if (authToken) cargarEstadoPanel();
 });
+els.btnProbarAvisoLocal?.addEventListener('click', probarNotificacionEntrada5s);
 
 els.btnCambiarUsuario?.addEventListener('click', async () => {
   if (authToken) {
