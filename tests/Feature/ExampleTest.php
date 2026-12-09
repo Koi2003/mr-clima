@@ -14,6 +14,16 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('hy-header', false)
+            ->assertSee('google.com/maps', false)
+            ->assertSee('/terminos', false);
+    }
+
+    public function test_paginas_legales_devuelven_200(): void
+    {
+        foreach (['/terminos', '/aviso-legal', '/privacidad', '/cookies'] as $ruta) {
+            $this->get($ruta)->assertStatus(200);
+        }
     }
 }

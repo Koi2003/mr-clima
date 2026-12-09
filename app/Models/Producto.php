@@ -99,6 +99,15 @@ class Producto extends Model
         );
     }
 
+    /** Filtro opcional por condición del equipo ('reacondicionado' o 'nuevo'). */
+    public function scopeCondicion(Builder $query, ?string $condicion): Builder
+    {
+        return $query->when(
+            $condicion !== null && $condicion !== '',
+            fn (Builder $q) => $q->where('condicion', $condicion)
+        );
+    }
+
     /** Reservas cuyo plazo ya venció: candidatas a volver a 'disponible'. */
     public function scopeReservasCaducadas(Builder $query): Builder
     {

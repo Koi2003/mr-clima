@@ -43,6 +43,7 @@ LEEME*
 Abrir-Mi-Web.url
 
 # Herramientas locales de agentes
+.agent/
 AGENTS.md
 mcp-browser.cordis.yml
 DESPLIEGUE.md

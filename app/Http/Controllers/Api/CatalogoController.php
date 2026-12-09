@@ -21,12 +21,14 @@ class CatalogoController extends Controller
         $validated = $request->validate([
             'precio_max' => ['sometimes', 'numeric', 'min:0'],
             'marca'      => ['sometimes', 'string', 'max:60'],
+            'condicion'  => ['sometimes', 'string', 'in:reacondicionado,nuevo'],
         ]);
 
         $productos = Producto::query()
             ->disponibles()
             ->marca($validated['marca'] ?? null)
             ->precioMax(isset($validated['precio_max']) ? (float) $validated['precio_max'] : null)
+            ->condicion($validated['condicion'] ?? null)
             ->orderBy('precio')
             ->paginate(perPage: 12)
             // Propaga los filtros activos a los enlaces de paginación:

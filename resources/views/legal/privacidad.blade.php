@@ -63,7 +63,7 @@
 
 <footer class="mc-footer" style="padding:1.5rem 0">
     <div class="mc-container" style="text-align:center;font-size:.8rem;color:var(--mc-text-muted)">
-        <p>© {{ date('Y') }} Mister Clima S.L. — Todos los derechos reservados. | <a href="{{ url('/aviso-legal') }}" style="color:var(--mc-text-muted)">Aviso Legal</a> · <a href="{{ url('/privacidad') }}" style="color:var(--mc-text-muted)">Privacidad</a> · <a href="{{ url('/cookies') }}" style="color:var(--mc-text-muted)">Cookies</a></p>
+        <p>© {{ date('Y') }} Mister Clima S.L. — Todos los derechos reservados. | <a href="{{ url('/terminos') }}" style="color:var(--mc-text-muted)">Términos y Condiciones</a> · <a href="{{ url('/aviso-legal') }}" style="color:var(--mc-text-muted)">Aviso Legal</a> · <a href="{{ url('/privacidad') }}" style="color:var(--mc-text-muted)">Privacidad</a> · <a href="{{ url('/cookies') }}" style="color:var(--mc-text-muted)">Cookies</a></p>
     </div>
 </footer>
 </body>

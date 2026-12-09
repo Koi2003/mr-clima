@@ -81,6 +81,36 @@ function closeModal(id) {
   document.getElementById(id)?.classList.remove('active');
 }
 
+function washerSvg(p) {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const isNew = p.condicion === 'nuevo';
+  const accent = isNew ? (isDark ? '#5FA8AC' : '#1F5F63') : (isDark ? '#E8825A' : '#BC4A1F');
+  const bgFill = isDark ? (isNew ? '#1B2729' : '#24262A') : (isNew ? '#EEF4F4' : '#F4EFE8');
+  const bodyFill = isDark ? '#2B2D31' : '#FFFFFF';
+  const strokeColor = isDark ? '#4A4D53' : '#D2C9BE';
+  const innerRing = isDark ? '#1A1B1E' : '#E6ECEC';
+  const label = esc(`${p.marca || ''} ${p.modelo || ''}`.trim() || 'Lavadora');
+
+  return `
+    <svg viewBox="0 0 240 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">
+      <rect width="240" height="200" fill="${bgFill}"/>
+      <rect x="62" y="18" width="116" height="164" rx="8" fill="${bodyFill}" stroke="${strokeColor}" stroke-width="2"/>
+      <line x1="62" y1="50" x2="178" y2="50" stroke="${strokeColor}" stroke-width="2"/>
+      <rect x="72" y="28" width="28" height="14" rx="2" fill="${isDark ? '#1C1D20' : '#F6F3EE'}" stroke="${strokeColor}" stroke-width="1.5"/>
+      <circle cx="120" cy="35" r="8" fill="${bodyFill}" stroke="${accent}" stroke-width="2.5"/>
+      <circle cx="120" cy="35" r="2" fill="${accent}"/>
+      <rect x="140" y="28" width="28" height="14" rx="2" fill="#101113"/>
+      <text x="154" y="38" text-anchor="middle" fill="#4ADE80" font-family="monospace" font-size="8" font-weight="bold">${p.capacidad_kg || 8}KG</text>
+      <circle cx="120" cy="112" r="42" fill="${isDark ? '#222428' : '#F6F3EE'}" stroke="${strokeColor}" stroke-width="3"/>
+      <circle cx="120" cy="112" r="31" fill="${innerRing}" stroke="#2D3333" stroke-width="3.5"/>
+      <path d="M95 112 Q120 98 145 112 Q120 126 95 112Z" fill="${isDark ? '#3D4647' : '#D5E3E4'}" opacity="0.7"/>
+      <rect x="155" y="104" width="6" height="16" rx="2" fill="#2D3333"/>
+      <line x1="62" y1="168" x2="178" y2="168" stroke="${strokeColor}" stroke-width="1.5"/>
+      <circle cx="164" cy="175" r="3.5" fill="${isDark ? '#33363A' : '#EDE8E0'}" stroke="${strokeColor}" stroke-width="1"/>
+    </svg>
+  `;
+}
+
 /* ------ Theme Toggle ------ */
 function initTheme() {
   const saved = localStorage.getItem('mc-theme');
@@ -94,12 +124,70 @@ function initTheme() {
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('mc-theme', next);
       updateThemeIcon(btn);
+      if (document.getElementById('products-grid')) loadCatalog(currentPage);
+      if (document.getElementById('hy-mini-showcase')) loadMiniShowcase(selectedShowcaseCondicion);
     });
   }
 }
 function updateThemeIcon(btn) {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   btn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+}
+
+/* ------ Smart Navbar (se esconde al bajar y vuelve al subir) ------ */
+function initSmartNavbar() {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+
+  let lastScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+  let anchorY = lastScrollY;
+  let lastDir = 0;
+  let isTicking = false;
+
+  const HIDE_DISTANCE = 28;
+  const SHOW_DISTANCE = 5;
+  const TOP_ZONE = 110;
+
+  function updateHeader() {
+    const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    const step = y - lastScrollY;
+
+    if (y <= TOP_ZONE) {
+      header.classList.remove('hy-header--hidden', 'hy-header--pinned');
+      anchorY = y;
+      lastDir = 0;
+    } else {
+      header.classList.add('hy-header--pinned');
+
+      if (step > 0) {
+        if (lastDir !== 1) {
+          anchorY = lastScrollY;
+          lastDir = 1;
+        }
+        if (y - anchorY >= HIDE_DISTANCE) {
+          header.classList.add('hy-header--hidden');
+        }
+      } else if (step < 0) {
+        if (lastDir !== -1) {
+          anchorY = lastScrollY;
+          lastDir = -1;
+        }
+        if (anchorY - y >= SHOW_DISTANCE) {
+          header.classList.remove('hy-header--hidden');
+        }
+      }
+    }
+
+    lastScrollY = y;
+    isTicking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!isTicking) {
+      window.requestAnimationFrame(updateHeader);
+      isTicking = true;
+    }
+  }, { passive: true });
 }
 
 /* ------ Mobile Menu ------ */
@@ -118,9 +206,15 @@ function initMobileMenu() {
 function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
-      e.preventDefault();
-      const target = document.querySelector(a.getAttribute('href'));
+      const href = a.getAttribute('href');
+      if (!href || href === '#') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
       if (target) {
+        e.preventDefault();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
@@ -133,12 +227,68 @@ function initSmoothScroll() {
 
 let currentPage = 1;
 let catalogMeta = null;
+let selectedCatalogCondicion = '';
+let selectedShowcaseCondicion = '';
 
 /* Página actual de cada tabla del panel (el servidor pagina de 15 en 15
    los pedidos y de 20 en 20 solicitudes e inventario). */
 let adminPageSolicitudes = 1;
 let adminPageProductos = 1;
 let adminPagePedidos = 1;
+
+async function loadMiniShowcase(cond = selectedShowcaseCondicion) {
+  const container = document.getElementById('hy-mini-showcase');
+  if (!container) return;
+
+  selectedShowcaseCondicion = cond || '';
+  const qs = selectedShowcaseCondicion ? `?condicion=${encodeURIComponent(selectedShowcaseCondicion)}` : '';
+  const { ok, json } = await apiCall('GET', '/lavadoras' + qs);
+
+  if (!ok || !json?.data) {
+    container.innerHTML = '<div class="mc-empty" style="padding:1.25rem"><p style="font-size:.85rem">No se pudo cargar la exposición en este momento.</p></div>';
+    return;
+  }
+
+  const items = json.data.slice(0, 3);
+  if (items.length === 0) {
+    container.innerHTML = '<div class="mc-empty" style="padding:1.25rem"><p style="font-size:.85rem">No hay unidades disponibles en esta categoría ahora mismo.</p></div>';
+    return;
+  }
+
+  container.innerHTML = items.map(p => {
+    catalogProductsMap[p.id] = p;
+    const mainImg = (p.imagenes && p.imagenes.length > 0) ? p.imagenes[0] : (p.imagen_url || null);
+    const esNueva = p.condicion === 'nuevo';
+    const specs = [
+      p.capacidad_kg ? `${p.capacidad_kg} kg` : null,
+      p.rpm ? `${p.rpm} rpm` : null,
+      p.eficiencia_energetica ? `Clase ${esc(p.eficiencia_energetica)}` : null,
+      p.meses_garantia ? `${p.meses_garantia}m garantía` : null,
+    ].filter(Boolean).join(' · ');
+
+    return `
+      <div class="hy-showcase-row">
+        <div class="hy-showcase-thumb">
+          ${mainImg ? `<img src="${esc(mainImg)}" alt="${esc(p.marca)} ${esc(p.modelo)}">` : washerSvg(p)}
+        </div>
+        <div>
+          <div class="hy-showcase-meta">
+            <span class="${esNueva ? 'cond-new' : 'cond-reac'}">
+              ${esNueva ? 'Nueva de fábrica' : 'Reacondicionada taller'}
+            </span>
+            · ${esc(p.marca)}
+          </div>
+          <h3>${esc(p.modelo)}</h3>
+          <div class="hy-showcase-specs">${specs}</div>
+        </div>
+        <div class="hy-showcase-cta">
+          <span class="hy-showcase-price">${formatPrice(p.precio)}</span>
+          <button type="button" class="hy-showcase-btn" onclick="openReserveModal(${p.id}, 'reservar')">Reservar / Comprar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
 async function loadCatalog(page = 1) {
   const grid = document.getElementById('products-grid');
@@ -152,6 +302,7 @@ async function loadCatalog(page = 1) {
   const precioMax = document.getElementById('filter-precio')?.value;
   if (marca) params.set('marca', marca);
   if (precioMax) params.set('precio_max', precioMax);
+  if (selectedCatalogCondicion) params.set('condicion', selectedCatalogCondicion);
   params.set('page', page);
 
   const qs = params.toString();
@@ -164,7 +315,6 @@ async function loadCatalog(page = 1) {
 
   currentPage = json.meta?.current_page || 1;
   catalogMeta = json.meta;
-  catalogProductsMap = {};
 
   if (json.data.length === 0) {
     grid.innerHTML = '<div class="mc-empty"><div class="mc-empty-icon"><i class="fa-solid fa-magnifying-glass" style="font-size:2.5rem;color:var(--mc-text-muted)"></i></div><p style="margin-top:1rem">No se encontraron lavadoras con esos filtros</p></div>';
@@ -175,34 +325,45 @@ async function loadCatalog(page = 1) {
   grid.innerHTML = json.data.map(p => {
     catalogProductsMap[p.id] = p;
     const mainImg = (p.imagenes && p.imagenes.length > 0) ? p.imagenes[0] : (p.imagen_url || null);
-
-    let specsBadges = `<span class="mc-spec-pill"><i class="fa-solid fa-shield-halved"></i> ${p.meses_garantia}m garantía</span>`;
-    if (p.capacidad_kg) specsBadges += `<span class="mc-spec-pill"><i class="fa-solid fa-weight-hanging"></i> ${p.capacidad_kg}kg</span>`;
-    if (p.rpm) specsBadges += `<span class="mc-spec-pill"><i class="fa-solid fa-rotate-right"></i> ${p.rpm}rpm</span>`;
-    if (p.eficiencia_energetica) specsBadges += `<span class="mc-spec-pill"><i class="fa-solid fa-bolt"></i> Clase ${esc(p.eficiencia_energetica)}</span>`;
+    const esNueva = p.condicion === 'nuevo';
+    const specs = [
+      p.capacidad_kg ? `${p.capacidad_kg} kg` : null,
+      p.rpm ? `${p.rpm} rpm` : null,
+      p.eficiencia_energetica ? `Clase ${esc(p.eficiencia_energetica)}` : null,
+      p.meses_garantia ? `${p.meses_garantia} meses garantía` : null,
+    ].filter(Boolean).join(' · ');
+    const nota = p.notas_tecnicas || p.descripcion || 'Revisada y probada en banco de pruebas en C/ Rafael Alberti 8 (Almoradí).';
 
     return `
-      <article class="mc-product-card mc-animate-in" onclick="openReserveModal(${p.id})" style="cursor:pointer">
-        <div class="mc-product-img">
-          ${mainImg ? `<img src="${mainImg}" alt="${esc(p.marca)} ${esc(p.modelo)}">` : '<i class="fa-solid fa-soap" style="font-size:3rem;color:var(--mc-primary)"></i>'}
-          <span class="mc-badge" style="position:absolute;top:.75rem;left:.75rem;background:var(--mc-surface);font-weight:700;font-size:.75rem;box-shadow:var(--mc-shadow)">
-            ${p.condicion === 'nuevo' ? '<i class="fa-solid fa-sparkles" style="color:var(--mc-accent)"></i> Nuevo a Estrenar' : '<i class="fa-solid fa-recycle" style="color:var(--mc-success)"></i> Reacondicionado'}
-          </span>
-        </div>
-        <div class="mc-product-body">
-          <div class="mc-product-brand">${esc(p.marca)}</div>
-          <h3 class="mc-product-name">${esc(p.modelo)}</h3>
-          <p class="mc-product-desc">${esc(p.descripcion || 'Electrodoméstico revisado y probado en taller.')}</p>
-
-          <div class="mc-specs-row">
-            ${specsBadges}
+      <article class="hy-prod-card">
+        <div class="hy-prod-top">
+          <div class="hy-prod-img">
+            ${mainImg ? `<img src="${esc(mainImg)}" alt="${esc(p.marca)} ${esc(p.modelo)}">` : washerSvg(p)}
           </div>
-
-          <div class="mc-product-footer" style="margin-top:.75rem">
-            <span class="mc-product-price">${formatPrice(p.precio)}</span>
-            <button class="mc-btn mc-btn-accent mc-btn-sm" onclick="event.stopPropagation(); openReserveModal(${p.id})">
-              <i class="fa-solid fa-cart-shopping"></i> Comprar / Reservar
-            </button>
+          <div>
+            <span class="hy-prod-tag ${esNueva ? 'hy-tag-new' : 'hy-tag-reac'}">
+              ${esNueva ? 'Nueva de fábrica' : 'Reacondicionada taller'}
+            </span>
+            <div class="hy-prod-brand">${esc(p.marca)}</div>
+            <h3 class="hy-prod-title">${esc(p.modelo)}</h3>
+            <div class="hy-prod-spec-line">${specs}</div>
+          </div>
+        </div>
+        <div class="hy-prod-body">
+          <p class="hy-prod-note">${esc(nota)}</p>
+          <div class="hy-prod-footer">
+            <div class="hy-prod-price">
+              ${formatPrice(p.precio)}
+              <small>IVA incluido</small>
+            </div>
+            <div class="hy-prod-actions">
+              <button type="button" class="hy-btn-card hy-btn-card-outline" onclick="openReserveModal(${p.id}, 'reservar')">
+                Reservar 48h
+              </button>
+              <button type="button" class="hy-btn-card hy-btn-card-solid" onclick="openReserveModal(${p.id}, 'comprar')">
+                Comprar / Envío
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -241,11 +402,33 @@ const debouncedLoadCatalog = debounce(() => loadCatalog(1));
 function initCatalogFilters() {
   document.getElementById('filter-marca')?.addEventListener('change', () => loadCatalog(1));
   document.getElementById('filter-precio')?.addEventListener('input', debouncedLoadCatalog);
+
+  document.querySelectorAll('#hy-mini-tabs .hy-mini-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#hy-mini-tabs .hy-mini-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      loadMiniShowcase(tab.dataset.cond || '');
+    });
+  });
+
+  document.querySelectorAll('#hy-cat-pills .hy-pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#hy-cat-pills .hy-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCatalogCondicion = btn.dataset.cond || '';
+      loadCatalog(1);
+    });
+  });
+
   document.getElementById('btn-clear-filters')?.addEventListener('click', () => {
     const marca = document.getElementById('filter-marca');
     const precio = document.getElementById('filter-precio');
     if (marca) marca.value = '';
     if (precio) precio.value = '';
+    selectedCatalogCondicion = '';
+    document.querySelectorAll('#hy-cat-pills .hy-pill-btn').forEach(b => {
+      b.classList.toggle('active', (b.dataset.cond || '') === '');
+    });
     loadCatalog(1);
   });
 }
@@ -254,7 +437,7 @@ function initCatalogFilters() {
    RESERVE & DETAIL MODAL
    ================================================================ */
 
-function openReserveModal(id) {
+function openReserveModal(id, focusMode = 'reservar') {
   const product = catalogProductsMap[id];
   if (!product) return;
 
@@ -361,6 +544,13 @@ function openReserveModal(id) {
   if (buyError) buyError.textContent = '';
 
   openModal('reserve-modal');
+
+  if (focusMode === 'comprar' && buyForm) {
+    setTimeout(() => {
+      buyForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      buyForm.querySelector('input[name="cliente_nombre"]')?.focus();
+    }, 60);
+  }
 }
 
 function switchModalGalleryImage(url, thumbEl) {
@@ -402,6 +592,9 @@ async function confirmReserve() {
       `;
     }
     loadCatalog(currentPage);
+    if (document.getElementById('hy-mini-showcase')) {
+      loadMiniShowcase(selectedShowcaseCondicion);
+    }
   } else {
     const msg = json?.error === 'stock_no_disponible'
       ? 'Esta lavadora ya no está disponible. Alguien la ha reservado antes.'
@@ -434,13 +627,14 @@ async function submitContact(e) {
     cliente_telefono: form.cliente_telefono.value.trim(),
     tipo_aparato: form.tipo_aparato.value,
     descripcion_averia: form.descripcion_averia.value.trim(),
+    website: form.website ? form.website.value : '',
   };
 
   const { ok, status, json } = await apiCall('POST', '/contacto', body);
 
   if (ok) {
     const nombre = body.cliente_nombre;
-    const aparato = body.tipo_aparato.replace('_', ' ');
+    const aparato = body.tipo_aparato.replace(/_/g, ' ');
     const msg = encodeURIComponent(`Hola Mr. Clima, soy ${nombre}. He solicitado asistencia técnica desde la web para mi ${aparato}: "${body.descripcion_averia}". Mi teléfono es ${body.cliente_telefono}.`);
     const waUrl = `https://wa.me/34685949486?text=${msg}`;
 
@@ -477,7 +671,7 @@ async function submitContact(e) {
   }
 
   btn.disabled = false;
-  btn.innerHTML = '<i class="fa-solid fa-headset"></i> Te contactamos gratis';
+  btn.innerHTML = 'Enviar aviso y que me llamen gratis';
 }
 
 /* ================================================================
@@ -811,6 +1005,9 @@ async function submitBuyOrder(e) {
       `;
     }
     loadCatalog(currentPage);
+    if (document.getElementById('hy-mini-showcase')) {
+      loadMiniShowcase(selectedShowcaseCondicion);
+    }
   } else {
     const msg = json?.message || 'Error al procesar el pedido.';
     if (errorEl) errorEl.textContent = msg;
@@ -1447,13 +1644,29 @@ async function downloadInformeCsv(empleadoId) {
 }
 
 function initServiceSelector() {
-  document.querySelectorAll('.mc-service-btn').forEach(btn => {
+  const textarea = document.getElementById('descripcion_averia');
+
+  document.querySelectorAll('.mc-service-btn, .hy-app-choice').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.mc-service-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.mc-service-btn, .hy-app-choice').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const aparato = btn.dataset.aparato;
       const input = document.getElementById('form-tipo-aparato');
       if (input && aparato) input.value = aparato;
+      if (textarea && btn.dataset.label) {
+        textarea.placeholder = `Avería en ${btn.dataset.label}: cuéntanos brevemente qué fallo notas o la marca...`;
+      }
+    });
+  });
+
+  document.querySelectorAll('#hy-symptoms .hy-symptom-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#hy-symptoms .hy-symptom-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      if (textarea && chip.dataset.text) {
+        textarea.value = chip.dataset.text;
+        textarea.focus();
+      }
     });
   });
 }
@@ -1464,12 +1677,14 @@ function initServiceSelector() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initSmartNavbar();
   initMobileMenu();
   initSmoothScroll();
   initCatalogFilters();
   initServiceSelector();
   initAdmin();
 
+  if (document.getElementById('hy-mini-showcase')) loadMiniShowcase('');
   loadCatalog(1);
 
   document.getElementById('contact-form')?.addEventListener('submit', submitContact);

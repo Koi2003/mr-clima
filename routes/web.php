@@ -26,6 +26,7 @@ Route::get('/fichar', function (Request $request) {
 Route::view('/aviso-legal', 'legal.aviso-legal');
 Route::view('/privacidad', 'legal.privacidad');
 Route::view('/cookies', 'legal.cookies');
+Route::view('/terminos', 'legal.terminos');
 
 // Confirmación de pago (vuelta desde Stripe)
 Route::get('/checkout/exito', [CheckoutSuccessController::class, 'show'])->name('checkout.success');

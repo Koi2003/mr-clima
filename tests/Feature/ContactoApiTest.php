@@ -81,4 +81,35 @@ class ContactoApiTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('data.estado', 'pendiente');
     }
+
+    public function test_acepta_placa_electronica_y_hosteleria(): void
+    {
+        foreach (['placa_electronica', 'hosteleria'] as $tipo) {
+            $response = $this->postJson('/api/contacto', [
+                'cliente_nombre'     => 'Marta Gómez',
+                'cliente_telefono'   => '622334455',
+                'tipo_aparato'       => $tipo,
+                'descripcion_averia' => 'Fallo en módulo electrónico principal.',
+            ]);
+
+            $response->assertStatus(201)
+                ->assertJsonPath('data.tipo_aparato', $tipo);
+        }
+    }
+
+    public function test_rechaza_envio_si_honeypot_website_viene_relleno(): void
+    {
+        $response = $this->postJson('/api/contacto', [
+            'cliente_nombre'     => 'Spam Bot',
+            'cliente_telefono'   => '600112233',
+            'tipo_aparato'       => 'lavadora',
+            'descripcion_averia' => 'Compra seguidores baratos ahora.',
+            'website'            => 'https://spam.bot',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['website']);
+
+        $this->assertDatabaseCount('solicitudes_tecnicas', 0);
+    }
 }

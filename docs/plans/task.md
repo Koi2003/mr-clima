@@ -8,3 +8,4 @@
 | Tarea 5: Informe Oficial A4 PDF y Excel CSV | done | Vista oficial A4 imprimible/PDF (RD-ley 8/2019) y descarga CSV UTF-8 sin dependencias (55 tests, 266 assertions PASS) |
 | Tarea 6: Cron Brevo 16:30 y Olvidos 22:00 | done | Aviso por Brevo a las 16:30 (sin cerrar horas extra) y cierre a revisión a las 22:00 (60 tests, 292 assertions PASS) |
 | Tarea 7: PWA y Empaquetado APK Capacitor | done | Manifest, SW, notificaciones locales Android, DOCS_APK.md y AGENTS.md actualizados (61 tests, 308 assertions PASS) |
+| Tarea 8: Rediseño Híbrido + Smart Navbar + Legal/Seguridad | done | Portada híbrida en Blade/Vite, /terminos, honeypot contacto, filtro condicion, storage .htaccess y 65/65 tests PASS |

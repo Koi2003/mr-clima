@@ -19,7 +19,7 @@ class ContactoController extends Controller
     /** POST /api/contacto — registra una solicitud de servicio técnico. */
     public function store(StoreSolicitudTecnicaRequest $request): JsonResponse
     {
-        $solicitud = SolicitudTecnica::create($request->validated());
+        $solicitud = SolicitudTecnica::create($request->safe()->except(['website']));
 
         // Aviso por email al dueño. Es SECUNDARIO respecto a guardar la
         // solicitud: si el servidor de correo falla, el cliente no debe

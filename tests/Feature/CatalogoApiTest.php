@@ -105,4 +105,28 @@ class CatalogoApiTest extends TestCase
 
         $response->assertStatus(404);
     }
+
+    public function test_filtra_por_condicion_nuevo_y_reacondicionado(): void
+    {
+        Producto::factory()->create([
+            'marca'        => 'Bosch',
+            'condicion'    => 'reacondicionado',
+            'estado_stock' => EstadoStock::Disponible,
+        ]);
+        Producto::factory()->create([
+            'marca'        => 'Balay',
+            'condicion'    => 'nuevo',
+            'estado_stock' => EstadoStock::Disponible,
+        ]);
+
+        $resReac = $this->getJson('/api/lavadoras?condicion=reacondicionado');
+        $resReac->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.marca', 'Bosch');
+
+        $resNuevo = $this->getJson('/api/lavadoras?condicion=nuevo');
+        $resNuevo->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.marca', 'Balay');
+    }
 }

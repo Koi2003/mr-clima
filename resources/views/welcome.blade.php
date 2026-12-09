@@ -3,26 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mr. Clima | Servicio Técnico y Lavadoras de Ocasión en Alicante</title>
-    <meta name="description" content="Servicio técnico cercano y profesional de electrodomésticos y aire acondicionado en Alicante y Vega Baja. Venta de lavadoras reacondicionadas con 1 año de garantía.">
+    <title>Mr. Clima | Servicio Técnico y Venta de Lavadoras en Almoradí</title>
+    <meta name="description" content="Servicio técnico oficial y multimarca en Almoradí y Vega Baja: reparación de electrodomésticos, placas electrónicas y clima. Venta de lavadoras reacondicionadas y nuevas con garantía.">
 
-    <!-- Favicon: isotipo de Mr. Clima -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo-mrclima-isotipo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-mrclima-isotipo.png') }}">
 
-    <!-- SEO: Open Graph (compartir en WhatsApp/Facebook) -->
+    <!-- SEO: Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Mr. Clima">
-    <meta property="og:title" content="Mr. Clima | Servicio Técnico y Lavadoras de Ocasión en Alicante">
-    <meta property="og:description" content="Servicio técnico de electrodomésticos y venta de lavadoras reacondicionadas con 1 año de garantía en Almoradí y Vega Baja.">
+    <meta property="og:site_name" content="Mister Clima">
+    <meta property="og:title" content="Mister Clima | Servicio Técnico y Lavadoras en Almoradí">
+    <meta property="og:description" content="Taller físico en Almoradí con más de 25 años de experiencia. Reparación de electrodomésticos y placas electrónicas, y venta de lavadoras con garantía por escrito.">
     <meta property="og:url" content="https://misterclima.es">
     <meta property="og:image" content="{{ url('images/logo-mrclima.png') }}">
     <meta property="og:locale" content="es_ES">
 
     <!-- SEO: Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Mr. Clima | Servicio Técnico y Lavadoras de Ocasión en Alicante">
-    <meta name="twitter:description" content="Servicio técnico de electrodomésticos y venta de lavadoras reacondicionadas con 1 año de garantía en Almoradí y Vega Baja.">
+    <meta name="twitter:title" content="Mister Clima | Servicio Técnico y Lavadoras en Almoradí">
+    <meta name="twitter:description" content="Reparación de electrodomésticos, placas electrónicas y clima en la Vega Baja. Lavadoras reacondicionadas y nuevas con garantía.">
     <meta name="twitter:image" content="{{ url('images/logo-mrclima.png') }}">
 
     <!-- Datos estructurados: negocio local (SEO local en Google) -->
@@ -34,7 +33,7 @@
         "name": "Mr. Clima",
         "legalName": "Mister Clima S.L.",
         "vatID": "B53870739",
-        "description": "Servicio técnico de electrodomésticos y climatización en Alicante. Venta de lavadoras reacondicionadas con 1 año de garantía.",
+        "description": "Servicio técnico oficial y multimarca de electrodomésticos, climatización y reparación de placas electrónicas en Almoradí. Venta de lavadoras reacondicionadas y nuevas con garantía.",
         "url": "https://misterclima.es",
         "telephone": "+34965700947",
         "email": "info@misterclima.es",
@@ -51,25 +50,29 @@
         "openingHoursSpecification": {
             "@type": "OpeningHoursSpecification",
             "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-            "opens": "09:00",
-            "closes": "18:00"
+            "opens": "09:30",
+            "closes": "20:00"
         }
     }
     </script>
     @endverbatim
 
-    <!-- Fonts: Outfit (headings) + Inter (body) -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('mc-theme');
+            if (saved === 'dark' || saved === 'light') {
+                document.documentElement.setAttribute('data-theme', saved);
+            }
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome 6.5.1 -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- API Base URL -->
     <script>window.API_BASE = "{{ url('/api') }}";</script>
 
-    <!-- Vite Assets -->
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -77,531 +80,482 @@
         <script src="/resources/js/app.js" defer></script>
     @endif
 </head>
-<body>
+<body class="hy-page">
 
-<!-- ================================================================
-     HEADER FAMILIAR
-     ================================================================ -->
-<header class="mc-header">
-    <div class="mc-container mc-header-inner">
-        <a href="#" class="mc-logo">
-            <img src="{{ asset('images/logo-mrclima-isotipo.png') }}" alt="Mr. Clima" style="height: 38px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
-            Mr.<span>Clima</span>
-        </a>
-
-        <nav class="mc-nav" id="main-nav">
-            <a href="#hero" class="mc-nav-link">Inicio</a>
-            <a href="#servicios" class="mc-nav-link"><i class="fa-solid fa-list-check"></i> Servicios</a>
-            <a href="#catalogo" class="mc-nav-link"><i class="fa-solid fa-soap"></i> Lavadoras</a>
-            <a href="#faq" class="mc-nav-link"><i class="fa-solid fa-circle-question"></i> Preguntas</a>
-            <a href="#contacto-directo" class="mc-nav-link"><i class="fa-solid fa-location-dot"></i> Dónde Estamos</a>
-        </nav>
-
-        <div style="display:flex;align-items:center;gap:.75rem">
-            <a href="tel:+34965700947" class="mc-phone-btn">
-                <i class="fa-solid fa-phone" style="font-size:1.1rem"></i> 965 70 09 47
-            </a>
-            <a href="https://wa.me/34685949486?text=Hola%20Mr.%20Clima,%20necesito%20asistencia%20t%C3%A9cnica." target="_blank" rel="noopener" class="mc-phone-btn">
-                <i class="fa-brands fa-whatsapp" style="font-size:1.3rem"></i> 685 94 94 86
-            </a>
-            <button class="mc-theme-toggle" id="theme-toggle" aria-label="Cambiar tema">
-                <i class="fa-solid fa-moon"></i>
-            </button>
-            <button class="mc-menu-toggle" id="menu-toggle" aria-label="Menú móvil">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+    <!-- Subcabecera sobria con datos físicos del taller -->
+    <div class="hy-utility-strip">
+        <div class="mc-container hy-utility-inner">
+            <ul class="hy-utility-list">
+                <li>Taller físico en <strong>C/ Rafael Alberti, 8 — Almoradí</strong></li>
+                <li>Horario: <strong>L-V 9:30 a 20:00 h</strong></li>
+                <li><strong>Más de 25 años</strong> en la Vega Baja</li>
+                <li>Garantía oficial por escrito</li>
+            </ul>
+            <div>Mister Clima S.L. · CIF B53870739</div>
         </div>
     </div>
-</header>
 
-<!-- ================================================================
-     HERO CERCANO Y TRADICIONAL
-     ================================================================ -->
-<section class="mc-hero" id="hero">
-    <div class="mc-container mc-hero-inner">
-        <div>
-            <div style="display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .9rem;background:var(--mc-primary-light);border-radius:var(--mc-radius-full);color:var(--mc-primary);font-size:.85rem;font-weight:700;margin-bottom:1.25rem">
-                <i class="fa-solid fa-wrench"></i> Taller propio en Almoradí · Servicio a domicilio en la Vega Baja
-            </div>
+    <!-- Smart Navbar en una línea -->
+    <header class="hy-header" id="site-header">
+        <div class="mc-container hy-header-inner">
+            <a href="#" class="hy-logo-wrap">
+                <img class="hy-logo-day" src="{{ asset('images/logo-mrclima.png') }}" alt="Mister Clima">
+                <img class="hy-logo-night" src="{{ asset('images/logo-mrclima-claro.png') }}" alt="Mister Clima">
+                <span class="hy-logo-divider"></span>
+                <span class="hy-logo-sub">Servicio Técnico · Almoradí</span>
+            </a>
 
-            <h1 class="mc-hero-title">
-                Reparación de lavadoras<br>
-                <span style="color:var(--mc-primary)">y electrodomésticos a domicilio</span>
-            </h1>
+            <nav class="hy-nav" id="main-nav" aria-label="Navegación principal">
+                <a href="#asistencia" class="mc-nav-link">Pedir Técnico</a>
+                <a href="#catalogo-completo" class="mc-nav-link">Lavadoras</a>
+                <a href="#como-trabajamos" class="mc-nav-link">Cómo trabajamos</a>
+                <a href="#preguntas" class="mc-nav-link">Preguntas frecuentes</a>
+            </nav>
 
-            <p class="mc-hero-subtitle">
-                <strong>Que la lavadora te deje la ropa empapada un domingo no es plan.</strong>
-                Vamos a tu casa, la revisamos y te decimos qué tiene — con el precio antes de tocar nada. Y si no compensa arreglarla, te llevamos una reacondicionada revisada en nuestro taller, con <strong>1 año de garantía por escrito</strong>.
-            </p>
-
-            <div class="mc-hero-badges">
-                <span class="mc-badge"><i class="fa-solid fa-shield-halved" style="color:var(--mc-success)"></i> 1 Año de Garantía por Escrito</span>
-                <span class="mc-badge"><i class="fa-solid fa-location-dot" style="color:var(--mc-accent)"></i> Taller Físico en Almoradí</span>
-                <span class="mc-badge"><i class="fa-solid fa-user-check" style="color:var(--mc-primary)"></i> Atención Personal por la Dirección</span>
+            <div class="hy-header-cta">
+                <a href="https://wa.me/34685949486?text=Hola%20Mr.%20Clima,%20necesito%20asistencia%20t%C3%A9cnica." target="_blank" rel="noopener" class="hy-wa-btn" aria-label="Contactar por WhatsApp al 685 94 94 86">
+                    <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+                        <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
+                    </svg>
+                    <strong>685 94 94 86</strong>
+                </a>
+                <button type="button" class="hy-icon-btn" id="theme-toggle" aria-label="Cambiar tema claro u oscuro">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button type="button" class="hy-icon-btn hy-menu-btn" id="menu-toggle" aria-label="Abrir menú de navegación">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
         </div>
+    </header>
 
-        <!-- FORMULARIO CERCANO (Te llamamos gratis) -->
-        <div class="mc-contact-card" id="contacto">
-            <h2 class="mc-contact-card-title"><i class="fa-solid fa-phone-volume" style="color:var(--mc-primary)"></i> ¿Te llamamos gratis?</h2>
-            <p class="mc-contact-card-sub">Dinos qué se te ha roto y te llamamos <strong>sin compromiso</strong>:</p>
+    <main>
+        <!-- Portada Híbrida Editorial: Izquierda Taller / Derecha Exposición de Lavadoras -->
+        <section class="hy-hero" id="asistencia">
+            <div class="mc-container hy-grid">
 
-            <!-- Selector visual de servicio -->
-            <div class="mc-service-selector">
-                <button type="button" class="mc-service-btn active" data-aparato="lavadora">
-                    <i class="fa-solid fa-soap" style="color:var(--mc-primary);font-size:1.1rem"></i> Lavadora
-                </button>
-                <button type="button" class="mc-service-btn" data-aparato="aire_acondicionado">
-                    <i class="fa-solid fa-snowflake" style="color:var(--mc-accent);font-size:1.1rem"></i> Aire Acondicionado
-                </button>
-                <button type="button" class="mc-service-btn" data-aparato="frigorifico">
-                    <i class="fa-solid fa-temperature-arrow-down" style="color:#5FA8AC;font-size:1.1rem"></i> Frigorífico
-                </button>
-                <button type="button" class="mc-service-btn" data-aparato="caldera">
-                    <i class="fa-solid fa-fire-flame-curved" style="color:var(--mc-warning);font-size:1.1rem"></i> Caldera / Clima
-                </button>
+                <!-- MITAD IZQUIERDA: SERVICIO TÉCNICO A DOMICILIO -->
+                <div class="hy-col-repair">
+                    <div class="hy-kicker">Taller oficial multimarca · Más de 25 años en la Vega Baja</div>
+                    <h1>Arreglamos tu electrodoméstico. Y si no te compensa, te lo decimos claro.</h1>
+                    <p class="hy-lead-copy">
+                        Diagnosticamos averías mecánicas y reparamos placas electrónicas en taller propio, tanto en gama blanca doméstica como en hostelería.
+                    </p>
+
+                    <span class="hy-step-label">1. ¿Qué aparato necesitas revisar?</span>
+                    <div class="hy-app-selector" id="hy-apps" role="group" aria-label="Tipo de aparato">
+                        <button type="button" class="hy-app-choice active" data-aparato="lavadora" data-label="Lavadora">Lavadora</button>
+                        <button type="button" class="hy-app-choice" data-aparato="aire_acondicionado" data-label="Aire acondicionado">Aire Acond.</button>
+                        <button type="button" class="hy-app-choice" data-aparato="frigorifico" data-label="Frigorífico">Frigorífico</button>
+                        <button type="button" class="hy-app-choice" data-aparato="caldera" data-label="Caldera o termo">Caldera / Termo</button>
+                        <button type="button" class="hy-app-choice" data-aparato="placa_electronica" data-label="Placa electrónica">Placa electrónica</button>
+                        <button type="button" class="hy-app-choice" data-aparato="hosteleria" data-label="Gama hostelería">Hostelería / Comercial</button>
+                    </div>
+
+                    <span class="hy-step-label">2. Síntoma frecuente (opcional, rellena el aviso)</span>
+                    <div class="hy-symptom-row" id="hy-symptoms">
+                        <button type="button" class="hy-symptom-chip" data-text="No desagua y deja la ropa con agua">No desagua</button>
+                        <button type="button" class="hy-symptom-chip" data-text="Hace ruido fuerte al centrifugar">Ruido al centrifugar</button>
+                        <button type="button" class="hy-symptom-chip" data-text="No enciende o salta el diferencial (posible placa / módulo)">No enciende / Salta luz</button>
+                        <button type="button" class="hy-symptom-chip" data-text="El aparato no enfría o congela poco">No enfría</button>
+                        <button type="button" class="hy-symptom-chip" data-text="Fallo de placa electrónica: código de error en pantalla">Error en pantalla / Placa</button>
+                        <button type="button" class="hy-symptom-chip" data-text="Pierde agua o gotea por debajo">Pierde agua</button>
+                    </div>
+
+                    <form class="hy-repair-form" id="contact-form">
+                        <input type="hidden" name="tipo_aparato" id="form-tipo-aparato" value="lavadora">
+
+                        <!-- Trampa anti-bots (honeypot): oculta visualmente y fuera del tabulador -->
+                        <div class="mc-hp-field" aria-hidden="true">
+                            <label for="hy-website">Sitio web</label>
+                            <input type="text" id="hy-website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="hy-form-row-2">
+                            <div class="hy-field-group">
+                                <label for="cliente_nombre">Nombre *</label>
+                                <input id="cliente_nombre" name="cliente_nombre" type="text" required placeholder="Ej. Antonio García">
+                                <span class="mc-form-error" id="err-cliente_nombre"></span>
+                            </div>
+                            <div class="hy-field-group">
+                                <label for="cliente_telefono">Teléfono de contacto *</label>
+                                <input id="cliente_telefono" name="cliente_telefono" type="tel" required placeholder="Ej. 600 123 456">
+                                <span class="mc-form-error" id="err-cliente_telefono"></span>
+                            </div>
+                        </div>
+
+                        <div class="hy-field-group">
+                            <label for="descripcion_averia">¿Qué le ocurre al aparato? *</label>
+                            <textarea id="descripcion_averia" name="descripcion_averia" required placeholder="Avería en Lavadora: cuéntanos brevemente qué fallo notas o la marca..."></textarea>
+                            <span class="mc-form-error" id="err-descripcion_averia"></span>
+                        </div>
+
+                        <div class="mc-checkbox-row" style="margin-bottom:.75rem">
+                            <input type="checkbox" id="politica_privacidad" required checked>
+                            <label for="politica_privacidad">Acepto que me contacte Mister Clima S.L. para resolver mi consulta, conforme a la <a href="{{ url('/privacidad') }}" target="_blank">Política de Privacidad</a>.</label>
+                        </div>
+
+                        <div id="contact-errors"></div>
+                        <div id="contact-success" style="display:none;margin-bottom:.75rem" class="mc-form-success"></div>
+
+                        <button type="submit" class="hy-btn-primary-cta">
+                            Enviar aviso y que me llamen gratis
+                        </button>
+                    </form>
+
+                    <div class="hy-repair-guarantees">
+                        <span>Presupuesto previo sin sorpresas</span>
+                        <span>Atención directa sin call centers</span>
+                        <span>Garantía por escrito</span>
+                    </div>
+                </div>
+
+                <!-- MITAD DERECHA: EXPOSICIÓN DE LAVADORAS EN TIEMPO REAL -->
+                <div class="hy-col-shop">
+                    <div>
+                        <div class="hy-kicker hy-kicker-shop">Exposición en C/ Rafael Alberti, 8 · Almoradí</div>
+                        <div class="hy-shop-head">
+                            <h2>Lavadoras listas para entregar</h2>
+                        </div>
+                        <p class="hy-lead-copy" style="margin-bottom:1rem;">
+                            Unidades reacondicionadas revisadas pieza a pieza en nuestro taller y lavadoras nuevas de fábrica. Resérvala 48 h gratis para verla en tienda o pídela con envío a casa.
+                        </p>
+
+                        <div class="hy-stock-pill-filter" id="hy-mini-tabs">
+                            <button type="button" class="hy-mini-tab active" data-cond="">Destacadas en stock</button>
+                            <button type="button" class="hy-mini-tab" data-cond="reacondicionado">Reacondicionadas taller</button>
+                            <button type="button" class="hy-mini-tab" data-cond="nuevo">Nuevas de fábrica</button>
+                        </div>
+
+                        <div class="hy-showcase-stack" id="hy-mini-showcase">
+                            <div class="mc-empty" style="padding:1.5rem 1rem">
+                                <div class="mc-spinner"></div>
+                                <p style="margin-top:.75rem;font-size:.85rem">Consultando stock real del taller...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hy-shop-footer-bar">
+                        <a href="#catalogo-completo" class="hy-link-catalog">
+                            Ver catálogo completo y filtrar por marca o precio ↓
+                        </a>
+                    </div>
+                </div>
+
             </div>
+        </section>
 
-            <form id="contact-form">
-                <input type="hidden" name="tipo_aparato" id="form-tipo-aparato" value="lavadora">
+        <!-- Franja SAT Oficial y Laboratorio Electrónico -->
+        <section class="hy-sat-strip" aria-label="Acreditaciones y marcas oficiales">
+            <div class="mc-container hy-sat-inner">
+                <div class="hy-sat-item">
+                    <span class="hy-sat-badge">SAT Oficial</span>
+                    <span class="hy-sat-brands"><strong>Hisense · Newpol · Corberó · Orbegozo · Vestel · EAS Electric · Icecool</strong></span>
+                </div>
+                <div class="hy-sat-divider"></div>
+                <div class="hy-sat-item">
+                    <span class="hy-sat-badge hy-sat-badge-chip">Taller Propio</span>
+                    <span class="hy-sat-brands">Laboratorio de <strong>placas electrónicas</strong> · Servicio multimarca: <em>Bosch, Balay, Samsung, LG, Teka...</em></span>
+                </div>
+            </div>
+        </section>
 
-                <div class="mc-form-group" style="margin-bottom:.75rem">
-                    <label class="mc-label" for="cliente_nombre">Tu nombre *</label>
-                    <input class="mc-input" type="text" id="cliente_nombre" name="cliente_nombre" placeholder="Ej: Maria José" required>
-                    <span class="mc-form-error" id="err-cliente_nombre"></span>
+        <!-- Catálogo completo -->
+        <section class="hy-section hy-section-alt" id="catalogo-completo">
+            <div class="mc-container">
+                <div class="hy-section-header">
+                    <div>
+                        <h2>Catálogo de lavadoras en tiempo real</h2>
+                        <p>Cada lavadora reacondicionada es una unidad única. Al reservarla durante 48 h o comprarla queda bloqueada para ti al instante.</p>
+                    </div>
+                    <div class="hy-catalog-controls" id="hy-cat-pills">
+                        <button type="button" class="hy-pill-btn active" data-cond="">Todas las disponibles</button>
+                        <button type="button" class="hy-pill-btn" data-cond="reacondicionado">Reacondicionadas en taller</button>
+                        <button type="button" class="hy-pill-btn" data-cond="nuevo">Nuevas de fábrica</button>
+                    </div>
                 </div>
 
-                <div class="mc-form-group" style="margin-bottom:.75rem">
-                    <label class="mc-label" for="cliente_telefono">Teléfono de contacto *</label>
-                    <input class="mc-input" type="tel" id="cliente_telefono" name="cliente_telefono" placeholder="Ej: 600 123 456" required>
-                    <span class="mc-form-error" id="err-cliente_telefono"></span>
-                </div>
-
-                <div class="mc-form-group" style="margin-bottom:1rem">
-                    <label class="mc-label" for="descripcion_averia">¿Qué le ocurre a tu electrodoméstico? *</label>
-                    <textarea class="mc-textarea" id="descripcion_averia" name="descripcion_averia" placeholder="Ej: No centrifuga bien, tira agua o no enfría..." required></textarea>
-                    <span class="mc-form-error" id="err-descripcion_averia"></span>
-                </div>
-
-                <div class="mc-checkbox-row" style="margin-bottom:1.25rem">
-                    <input type="checkbox" id="politica_privacidad" required checked>
-                    <label for="politica_privacidad">Acepto que me contacte Mister Clima S.L. para resolver mi consulta, conforme a la <a href="{{ url('/privacidad') }}" target="_blank">Política de Privacidad</a>.</label>
-                </div>
-
-                <div id="contact-errors"></div>
-                <div id="contact-success" style="display:none;margin-bottom:1rem" class="mc-form-success"></div>
-
-                <div style="display:flex;flex-direction:column;gap:.6rem">
-                    <button type="submit" class="mc-btn mc-btn-primary mc-btn-lg mc-btn-block">
-                        <i class="fa-solid fa-phone-volume"></i> Enviar y te llamamos gratis
+                <div class="hy-catalog-filters">
+                    <div class="hy-filter-field">
+                        <label for="filter-marca">Filtrar por marca</label>
+                        <select class="mc-select" id="filter-marca">
+                            <option value="">Todas las marcas</option>
+                            <option value="Bosch">Bosch</option>
+                            <option value="Balay">Balay</option>
+                            <option value="Siemens">Siemens</option>
+                            <option value="Whirlpool">Whirlpool</option>
+                            <option value="LG">LG</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Indesit">Indesit</option>
+                        </select>
+                    </div>
+                    <div class="hy-filter-field">
+                        <label for="filter-precio">Precio máximo (€)</label>
+                        <input class="mc-input" type="number" id="filter-precio" placeholder="Ej: 250" min="0" step="10">
+                    </div>
+                    <button type="button" class="hy-pill-btn" id="btn-clear-filters">
+                        Limpiar filtros
                     </button>
-                    <a href="https://wa.me/34685949486?text=Hola%20Mr.%20Clima,%20necesito%20asistencia%20t%C3%A9cnica%20para%20un%20electrodom%C3%A9stico." target="_blank" rel="noopener" class="mc-btn mc-btn-whatsapp mc-btn-block">
-                        <i class="fa-brands fa-whatsapp" style="font-size:1.2rem"></i> Consulta directa por WhatsApp
-                    </a>
                 </div>
-            </form>
-        </div>
-    </div>
-</section>
 
-<!-- ================================================================
-     FRANJA DE CONFIANZA Y EXPERIENCIA
-     ================================================================ -->
-<section class="mc-stats-strip">
-    <div class="mc-container">
-        <div class="mc-stats-grid">
-            <div class="mc-stat-box">
-                <span class="mc-stat-num" style="color:var(--mc-primary)">+25 años</span>
-                <span class="mc-stat-label">reparando electrodomésticos</span>
-            </div>
-            <div class="mc-stat-box">
-                <span class="mc-stat-num" style="color:var(--mc-success)">1 año</span>
-                <span class="mc-stat-label">de garantía por escrito</span>
-            </div>
-            <div class="mc-stat-box">
-                <span class="mc-stat-num" style="color:var(--mc-accent)">Almoradí</span>
-                <span class="mc-stat-label">y toda la Vega Baja</span>
-            </div>
-            <div class="mc-stat-box">
-                <span class="mc-stat-num" style="color:var(--mc-primary)">0 €</span>
-                <span class="mc-stat-label">por reservar una lavadora</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ================================================================
-     QUÉ PODEMOS HACER POR TI (estructura tipo HomeServe)
-     ================================================================ -->
-<section class="mc-section" id="servicios">
-    <div class="mc-container">
-        <div class="mc-section-header">
-            <h2><i class="fa-solid fa-list-check" style="color:var(--mc-primary)"></i> ¿Qué podemos hacer por ti?</h2>
-            <p>Tres formas de ayudarte. Elige la tuya y te informamos <strong>sin compromiso</strong>.</p>
-            <span class="mc-accent-line"></span>
-        </div>
-
-        <div class="mc-features-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
-            <div class="mc-feature-card" style="text-align:left;align-items:flex-start">
-                <div class="mc-feature-icon" style="margin:0 0 .75rem">
-                    <i class="fa-solid fa-wrench" style="color:var(--mc-primary)"></i>
+                <div class="hy-catalog-grid" id="products-grid">
+                    <div class="mc-empty">
+                        <div class="mc-spinner"></div>
+                        <p style="margin-top:1rem">Cargando lavadoras disponibles...</p>
+                    </div>
                 </div>
-                <h3>Reparación a domicilio</h3>
-                <p><strong>Vamos a tu casa</strong> y te decimos qué tiene antes de tocar nada.</p>
-                <p>Lavadoras, frigoríficos, lavavajillas y aire acondicionado. Y si la avería no compensa, <strong>te lo decimos claro</strong>.</p>
-                <p style="color:var(--mc-primary);font-weight:700">Presupuesto sin compromiso</p>
-                <a href="#contacto" class="mc-btn mc-btn-primary mc-btn-sm" style="margin-top:.75rem">
-                    <i class="fa-solid fa-phone"></i> Pedir presupuesto
-                </a>
-            </div>
 
-            <div class="mc-feature-card" style="text-align:left;align-items:flex-start">
-                <div class="mc-feature-icon" style="margin:0 0 .75rem">
-                    <i class="fa-solid fa-soap" style="color:var(--mc-accent)"></i>
+                <div class="mc-pagination" id="catalog-pagination"></div>
+            </div>
+        </section>
+
+        <!-- Cómo trabajamos -->
+        <section class="hy-section" id="como-trabajamos">
+            <div class="mc-container">
+                <div class="hy-section-header">
+                    <div>
+                        <h2>Un taller real con puerta a la calle en Almoradí</h2>
+                        <p>Llevamos años reparando en la Vega Baja. Cuando llamas al 965 70 09 47 hablas directamente con nosotros, no con una aseguradora ni un intermediario.</p>
+                    </div>
                 </div>
-                <h3>Lavadoras reacondicionadas</h3>
-                <p>Equipos <strong>revisados y probados en nuestro taller</strong>, higienizados y listos para usar.</p>
-                <p>Con <strong>factura y 1 año de garantía por escrito</strong>, y te las llevamos e instalamos en casa.</p>
-                <p style="color:var(--mc-primary);font-weight:700">Mira precios y modelos disponibles</p>
-                <a href="#catalogo" class="mc-btn mc-btn-accent mc-btn-sm" style="margin-top:.75rem">
-                    <i class="fa-solid fa-soap"></i> Ver lavadoras
-                </a>
-            </div>
 
-            <div class="mc-feature-card" style="text-align:left;align-items:flex-start">
-                <div class="mc-feature-icon" style="margin:0 0 .75rem">
-                    <i class="fa-solid fa-snowflake" style="color:#5FA8AC"></i>
+                <div class="hy-workshop-showcase">
+                    <div class="hy-ws-photo-wrap">
+                        <img src="{{ asset('images/tecnico-reparacion.jpg') }}" alt="Técnico de Mister Clima reparando electrodoméstico" class="hy-ws-photo" loading="lazy">
+                        <div class="hy-ws-badge">
+                            <strong>Taller propio en Almoradí</strong>
+                            <span>C/ Rafael Alberti, 8 · Vega Baja</span>
+                        </div>
+                    </div>
+                    <div class="hy-ws-info">
+                        <div class="hy-kicker">Servicio técnico oficial y multimarca</div>
+                        <h3>Reparamos en tu domicilio o en nuestro banco de trabajo</h3>
+                        <p>
+                            Si tu lavadora, frigorífico o aire acondicionado tiene un fallo mecánico o pérdida de agua, acudimos a tu casa con recambios de calidad. Si la avería es electrónica, desmontamos el módulo y lo reparamos en nuestro laboratorio para ahorrarte el coste de un aparato nuevo.
+                        </p>
+                        <div class="hy-ws-stats">
+                            <div class="hy-ws-stat">
+                                <strong>+25</strong>
+                                <span>Años de experiencia</span>
+                            </div>
+                            <div class="hy-ws-stat">
+                                <strong>9:30 - 20:00</strong>
+                                <span>Horario continuo L-V</span>
+                            </div>
+                            <div class="hy-ws-stat">
+                                <strong>100%</strong>
+                                <span>Garantía por escrito</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <h3>Aire acondicionado y clima</h3>
-                <p>Reparación, puesta a punto y mantenimiento de <strong>aire acondicionado y calderas</strong>.</p>
-                <p>Te lo dejamos funcionando y probado antes de irnos, con garantía por escrito.</p>
-                <p style="color:var(--mc-primary);font-weight:700">Cuéntanos tu caso</p>
-                <a href="#contacto" class="mc-btn mc-btn-outline mc-btn-sm" style="margin-top:.75rem">
-                    <i class="fa-solid fa-snowflake"></i> Consultar
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- ================================================================
-     CATÁLOGO DE LAVADORAS DE OCASIÓN
-     ================================================================ -->
-<section class="mc-section" id="catalogo">
-    <div class="mc-container">
-        <div class="mc-section-header">
-            <h2><i class="fa-solid fa-soap" style="color:var(--mc-primary)"></i> Lavadoras de Ocasión Reacondicionadas</h2>
-            <p>Equipos seminuevos totalmente probados, higienizados y listos para llevar a tu casa con 1 año de garantía.</p>
-            <span class="mc-accent-line"></span>
-        </div>
-
-        <!-- FILTROS SENCILLOS -->
-        <div class="mc-filters">
-            <div class="mc-form-group">
-                <label class="mc-label" for="filter-marca">Filtrar por marca</label>
-                <select class="mc-select" id="filter-marca">
-                    <option value="">Todas las marcas</option>
-                    <option value="Bosch">Bosch</option>
-                    <option value="Balay">Balay</option>
-                    <option value="Siemens">Siemens</option>
-                    <option value="Whirlpool">Whirlpool</option>
-                    <option value="LG">LG</option>
-                    <option value="Samsung">Samsung</option>
-                    <option value="Indesit">Indesit</option>
-                </select>
-            </div>
-            <div class="mc-form-group">
-                <label class="mc-label" for="filter-precio">Precio máximo (€)</label>
-                <input class="mc-input" type="number" id="filter-precio" placeholder="Ej: 250" min="0" step="10">
-            </div>
-            <button class="mc-btn mc-btn-outline mc-btn-sm" id="btn-clear-filters" style="align-self:flex-end">
-                <i class="fa-solid fa-rotate-left"></i> Limpiar filtros
-            </button>
-        </div>
-
-        <!-- GRID DE PRODUCTOS -->
-        <div class="mc-products-grid" id="products-grid">
-            <div class="mc-empty">
-                <div class="mc-spinner"></div>
-                <p style="margin-top:1rem">Cargando lavadoras disponibles...</p>
-            </div>
-        </div>
-
-        <!-- PAGINACIÓN -->
-        <div class="mc-pagination" id="catalog-pagination"></div>
-    </div>
-</section>
-
-<!-- ================================================================
-     POR QUÉ ELEGIRNOS
-     ================================================================ -->
-<section class="mc-section" id="ventajas" style="background:var(--mc-bg-alt)">
-    <div class="mc-container">
-        <div class="mc-section-header">
-            <h2><i class="fa-solid fa-clipboard-check" style="color:var(--mc-accent)"></i> Cómo trabajamos</h2>
-            <p>Sin intermediarios ni call centers: te atiende directamente la dirección de Mister Clima.</p>
-            <span class="mc-accent-line"></span>
-        </div>
-
-        <div class="mc-features-grid">
-            <div class="mc-feature-card">
-                <div class="mc-feature-icon">
-                    <i class="fa-solid fa-wrench" style="color:var(--mc-primary)"></i>
+                <div class="hy-process-grid">
+                    <div class="hy-process-step">
+                        <div class="hy-step-num">Paso 01</div>
+                        <h3>Nos cuentas qué falla</h3>
+                        <p>Por teléfono, WhatsApp o con el formulario de arriba. Te orientamos desde el primer minuto y acordamos la hora de visita en tu domicilio.</p>
+                    </div>
+                    <div class="hy-process-step">
+                        <div class="hy-step-num">Paso 02</div>
+                        <h3>Diagnóstico honesto en casa</h3>
+                        <p>Revisamos el aparato y te damos presupuesto cerrado antes de cambiar ninguna pieza. Si la avería no merece la pena por los años que tiene, te lo decimos.</p>
+                    </div>
+                    <div class="hy-process-step">
+                        <div class="hy-step-num">Paso 03</div>
+                        <h3>Reparación o sustitución rápida</h3>
+                        <p>Si decides arreglarlo, queda cubierto con garantía por escrito. Y si prefieres cambiar de lavadora, te llevamos una revisada o nueva de nuestra tienda.</p>
+                    </div>
                 </div>
-                <h3>Reparaciones con Garantía</h3>
-                <p>Arreglamos lavadoras, frigoríficos y aire acondicionado utilizando repuestos originales.</p>
-            </div>
 
-            <div class="mc-feature-card">
-                <div class="mc-feature-icon">
-                    <i class="fa-solid fa-file-signature" style="color:var(--mc-success)"></i>
+                <div class="hy-workshop-features">
+                    <div class="hy-wf-card">
+                        <h4>Más de 25 años en Almoradí</h4>
+                        <p>Negocio consolidado con taller abierto al público en C/ Rafael Alberti, 8. Atención directa de 9:30 a 20:00 h, sin intermediarios ni aseguradoras.</p>
+                    </div>
+                    <div class="hy-wf-card">
+                        <h4>Laboratorio de placas electrónicas</h4>
+                        <p>Diagnosticamos y reparamos pistas, soldaduras y circuitos integrados para salvar aparatos que otros dan por inservibles.</p>
+                    </div>
+                    <div class="hy-wf-card">
+                        <h4>Gama blanca y hostelería</h4>
+                        <p>Especialistas en lavadoras, frío y climatización doméstica, y maquinaria para bares, restaurantes y comercios de la Vega Baja.</p>
+                    </div>
                 </div>
-                <h3>1 Año de Garantía por Escrito</h3>
-                <p>Todas nuestras lavadoras reacondicionadas incluyen factura y garantía sellada por nuestro taller.</p>
             </div>
+        </section>
 
-            <div class="mc-feature-card">
-                <div class="mc-feature-icon">
-                    <i class="fa-solid fa-truck" style="color:var(--mc-accent)"></i>
-                </div>
-                <h3>Transporte e Instalación</h3>
-                <p>Te la llevamos a casa en Almoradí, Torrevieja, Orihuela y alrededores, dejándola probada e instalada.</p>
-            </div>
-
-            <div class="mc-feature-card">
-                <div class="mc-feature-icon">
-                    <i class="fa-solid fa-user-shield" style="color:var(--mc-primary)"></i>
-                </div>
-                <h3>Atención Personal por la Dirección</h3>
-                <p>Al llamar o escribir hablas directamente con la gerencia de Mr. Clima, asegurándote máxima honestidad, trato cercano y compromiso en cada servicio.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ================================================================
-     SECCIÓN CONTACTO DIRECTO / DÓNDE ESTAMOS
-     ================================================================ -->
-<section class="mc-section" id="contacto-directo">
-    <div class="mc-container">
-        <div class="mc-contact-card" style="max-width:900px;margin:0 auto">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center">
+        <!-- Preguntas frecuentes -->
+        <section class="hy-section hy-section-alt" id="preguntas">
+            <div class="mc-container hy-faq-grid">
                 <div>
-                    <h2 style="font-size:1.6rem;margin-bottom:.5rem"><i class="fa-solid fa-location-dot" style="color:var(--mc-primary)"></i> Ven a visitarnos o llámanos</h2>
-                    <p style="color:var(--mc-text-secondary);margin-bottom:1.5rem">Estamos a tu disposición para cualquier consulta sobre reparaciones o venta de electrodomésticos.</p>
-
-                    <div style="display:flex;flex-direction:column;gap:1rem">
-                        <div style="display:flex;align-items:center;gap:.75rem">
-                            <div style="width:2.5rem;height:2.5rem;background:var(--mc-primary-light);border-radius:var(--mc-radius-full);display:flex;align-items:center;justify-content:center;color:var(--mc-primary)">
-                                <i class="fa-solid fa-phone"></i>
-                            </div>
-                            <div>
-                                <strong style="display:block;font-size:.85rem;color:var(--mc-text-muted)">Teléfono de atención</strong>
-                                <a href="tel:+34965700947" style="font-size:1.2rem;font-weight:700;color:var(--mc-text)">965 70 09 47</a>
-                            </div>
-                        </div>
-
-                        <div style="display:flex;align-items:center;gap:.75rem">
-                            <div style="width:2.5rem;height:2.5rem;background:var(--mc-primary-light);border-radius:var(--mc-radius-full);display:flex;align-items:center;justify-content:center;color:var(--mc-primary)">
-                                <i class="fa-brands fa-whatsapp"></i>
-                            </div>
-                            <div>
-                                <strong style="display:block;font-size:.85rem;color:var(--mc-text-muted)">WhatsApp directo</strong>
-                                <a href="https://wa.me/34685949486" target="_blank" rel="noopener" style="font-size:1.1rem;font-weight:700;color:var(--mc-text)">685 94 94 86</a>
-                            </div>
-                        </div>
-
-                        <div style="display:flex;align-items:center;gap:.75rem">
-                            <div style="width:2.5rem;height:2.5rem;background:var(--mc-accent-light);border-radius:var(--mc-radius-full);display:flex;align-items:center;justify-content:center;color:var(--mc-accent)">
-                                <i class="fa-solid fa-map-pin"></i>
-                            </div>
-                            <div>
-                                <strong style="display:block;font-size:.85rem;color:var(--mc-text-muted)">Ubicación</strong>
-                                <span style="font-weight:600;color:var(--mc-text)">C/ Rafael Alberti 8, Almoradí (Alicante)</span>
-                            </div>
+                    <div class="hy-kicker">Dudas habituales</div>
+                    <h2 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.65rem;">Preguntas frecuentes</h2>
+                    <p style="font-size:0.92rem;color:var(--hy-text-sec);margin-bottom:1rem;">
+                        Si tienes cualquier otra consulta sobre un recambio, una medida especial o disponibilidad, llámanos al <strong>965 70 09 47</strong>.
+                    </p>
+                    <div class="hy-faq-visual-card">
+                        <img src="{{ asset('images/gama-electrodomesticos.jpg') }}" alt="Gama completa de electrodomésticos y recambios" loading="lazy">
+                        <div class="hy-fvc-caption">
+                            <strong>Reparación multimarca y recambios</strong>
+                            <span>Lavadoras, frío, climatización y placas electrónicas en Almoradí</span>
                         </div>
                     </div>
                 </div>
 
-                <div style="padding:1.5rem;background:var(--mc-bg-alt);border-radius:var(--mc-radius);border:1px solid var(--mc-border);text-align:center">
-                    <i class="fa-solid fa-store" style="font-size:3rem;color:var(--mc-primary);margin-bottom:1rem"></i>
-                    <h3 style="font-size:1.2rem;margin-bottom:.5rem">Atención Presencial y Telefónica</h3>
-                    <p style="font-size:.9rem;color:var(--mc-text-secondary);margin-bottom:1rem">Horario: Lunes a Viernes de 9:00 a 18:00h</p>
-                    <a href="tel:+34965700947" class="mc-btn mc-btn-primary mc-btn-block">
-                        <i class="fa-solid fa-phone"></i> Llamar ahora a tienda
-                    </a>
+                <div>
+                    <details class="hy-faq-item" name="faq" open>
+                        <summary>¿A qué localidades de la Vega Baja os desplazáis?</summary>
+                        <div class="hy-faq-body">
+                            Salimos a diario desde nuestro taller de Almoradí hacia Orihuela, Torrevieja, Guardamar del Segura, Rojales, Dolores, Callosa de Segura, Catral, Benejúzar, Algorfa, San Fulgencio, Formentera del Segura y alrededores.
+                        </div>
+                    </details>
+                    <details class="hy-faq-item" name="faq">
+                        <summary>¿En qué consiste la reserva gratuita de 48 horas?</summary>
+                        <div class="hy-faq-body">
+                            Las lavadoras reacondicionadas son piezas únicas. Si ves una en la web que te encaja, puedes bloquearla gratis durante 48 horas sin pagar nada para acercarte a C/ Rafael Alberti, 8 (Almoradí), verla en persona y decidir con calma.
+                        </div>
+                    </details>
+                    <details class="hy-faq-item" name="faq">
+                        <summary>¿Puedo comprar una lavadora online y pagar cuando me la entreguéis?</summary>
+                        <div class="hy-faq-body">
+                            Sí. Al pulsar en «Comprar / Envío» puedes elegir entre pagar al momento con tarjeta (pasarela segura Stripe) o seleccionar pago contra reembolso para abonarla cuando nuestro técnico te la deje instalada en casa.
+                        </div>
+                    </details>
+                    <details class="hy-faq-item" name="faq">
+                        <summary>¿Qué diferencia hay entre vuestras lavadoras reacondicionadas y las nuevas?</summary>
+                        <div class="hy-faq-body">
+                            Las reacondicionadas han sido desmontadas, revisadas y probadas con carga en nuestro taller (sustituyendo rodamientos, escobillas, bomba o goma cuando hace falta) y cuentan con garantía de 6 a 12 meses de nuestro propio taller. Las nuevas vienen precintadas de fábrica con su garantía oficial del fabricante.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer de 3 columnas con enlaces legales y mapa integrado -->
+    <footer class="hy-footer">
+        <div class="mc-container">
+            <div class="hy-footer-grid">
+                <div>
+                    <img src="{{ asset('images/logo-mrclima-claro.png') }}" alt="Mister Clima S.L." class="hy-footer-logo">
+                    <div class="hy-footer-company">Mister Clima S.L. · Más de 25 años en la Vega Baja</div>
+                    <p class="hy-footer-meta">
+                        Calle Rafael Alberti, 8 — 03160 Almoradí (Alicante)<br>
+                        Horario de taller: Lunes a Viernes de 9:30 a 20:00 h
+                    </p>
+                    <div class="hy-footer-contact-row">
+                        <a href="tel:+34965700947">965 70 09 47</a>
+                        <a href="https://wa.me/34685949486" target="_blank" rel="noopener">WhatsApp 685 94 94 86</a>
+                        <a href="mailto:info@misterclima.es">info@misterclima.es</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="hy-footer-heading">Información legal</div>
+                    <ul class="hy-footer-links">
+                        <li><a href="{{ url('/terminos') }}">Términos y condiciones</a></li>
+                        <li><a href="{{ url('/aviso-legal') }}">Aviso legal</a></li>
+                        <li><a href="{{ url('/privacidad') }}">Política de privacidad</a></li>
+                        <li><a href="{{ url('/cookies') }}">Política de cookies</a></li>
+                        <li><a href="{{ url('/admin') }}">Acceso administración</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="hy-footer-map-head">
+                        <span class="hy-footer-heading" style="margin-bottom:0;">Dónde estamos · Almoradí</span>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Calle+Rafael+Alberti+8+03160+Almoradi+Alicante" target="_blank" rel="noopener" class="hy-footer-map-link">Abrir en Google Maps ↗</a>
+                    </div>
+                    <div class="hy-footer-map">
+                        <iframe
+                            src="https://www.google.com/maps?q=Calle%20Rafael%20Alberti%208%2C%2003160%20Almorad%C3%AD%2C%20Alicante&output=embed"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="Ubicación del taller Mister Clima en Calle Rafael Alberti 8, Almoradí"></iframe>
+                    </div>
                 </div>
             </div>
 
-            <!-- Mapa de Google -->
-            <div style="margin-top:1.5rem;border-radius:var(--mc-radius);overflow:hidden;border:1px solid var(--mc-border)">
-                <iframe src="https://www.google.com/maps?q=Calle%20Rafael%20Alberti%208%2C%2003160%20Almorad%C3%AD%2C%20Alicante&output=embed" width="100%" height="300" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación de Mister Clima en Almoradí"></iframe>
+            <div class="hy-footer-bottom">
+                <div>© {{ date('Y') }} Mister Clima S.L. · CIF B53870739 · Todos los derechos reservados.</div>
+                <div class="hy-footer-bottom-links">
+                    <a href="{{ url('/terminos') }}">Términos y condiciones</a>
+                    <a href="{{ url('/aviso-legal') }}">Aviso legal</a>
+                    <a href="{{ url('/privacidad') }}">Privacidad</a>
+                    <a href="{{ url('/cookies') }}">Cookies</a>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </footer>
 
-<!-- ================================================================
-     PREGUNTAS FRECUENTES
-     ================================================================ -->
-<section class="mc-section" id="faq" style="background:var(--mc-bg-alt)">
-    <div class="mc-container" style="max-width:860px">
-        <div class="mc-section-header">
-            <h2><i class="fa-solid fa-circle-question" style="color:var(--mc-primary)"></i> Preguntas frecuentes</h2>
-            <p>Las dudas que más nos preguntáis por teléfono.</p>
-            <span class="mc-accent-line"></span>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:.6rem">
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Qué garantía tienen las lavadoras reacondicionadas?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)">Llevan <strong>1 año de garantía por escrito</strong> y su factura. Antes de entregártela la hemos revisado, probado e higienizado en nuestro taller.</p>
-            </details>
-
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Me la lleváis a casa?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)">Sí. Te la llevamos e <strong>instalamos en Almoradí, Torrevieja, Orihuela y alrededores</strong>, y te la dejamos probada antes de irnos.</p>
-            </details>
-
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Qué marcas reparáis?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)">Trabajamos con todas las marcas habituales del hogar: Bosch, Balay, Siemens, LG, Samsung, Whirlpool, Indesit… Si tienes dudas con la tuya, llámanos y te lo decimos.</p>
-            </details>
-
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Y si no merece la pena arreglarla?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)"><strong>Te lo decimos claro y sin marearte.</strong> Nosotros no ganamos nada teniéndote esperando: si no compensa, te lo decimos y puedes quedarte con una de nuestras lavadoras reacondicionadas, con garantía.</p>
-            </details>
-
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Cómo puedo pagar?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)">Como te sea más cómodo: <strong>con tarjeta desde la web</strong> o <strong>en mano al recibirla</strong> en tu casa.</p>
-            </details>
-
-            <details style="background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-radius);padding:1rem 1.15rem">
-                <summary style="cursor:pointer;font-weight:700">¿Atendéis urgencias?</summary>
-                <p style="margin-top:.7rem;color:var(--mc-text-secondary)">Llámanos al <a href="tel:+34965700947">965 70 09 47</a> y te decimos cuándo podemos ir. Normalmente intentamos acudir lo antes posible.</p>
-            </details>
-        </div>
-
-        <div style="text-align:center;margin-top:2rem">
-            <p style="margin-bottom:.85rem;color:var(--mc-text-secondary)">¿Te queda alguna duda? Te la resolvemos por teléfono, sin compromiso.</p>
-            <a href="tel:+34965700947" class="mc-btn mc-btn-primary mc-btn-lg">
-                <i class="fa-solid fa-phone"></i> Llámanos: 965 70 09 47
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- ================================================================
-     FOOTER
-     ================================================================ -->
-<footer class="mc-footer">
-    <div class="mc-container">
-        <div class="mc-footer-grid">
-            <div>
-                <a href="#" class="mc-logo" style="margin-bottom:1rem">
-                    <img src="{{ asset('images/logo-mrclima-isotipo.png') }}" alt="Mr. Clima" style="height: 34px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
-                    Mr.<span>Clima</span>
-                </a>
-                <p>Servicio técnico profesional de electrodomésticos y climatización en Alicante. Más de 25 años de experiencia al servicio de tu hogar.</p>
+    <!-- ================================================================
+         RESERVE & HYBRID CHECKOUT MODAL
+         ================================================================ -->
+    <div class="mc-modal-overlay" id="reserve-modal">
+        <div class="mc-modal" style="max-width:640px">
+            <div class="mc-modal-header">
+                <h3><i class="fa-solid fa-cart-shopping"></i> Ficha y Opciones de Compra</h3>
+                <button class="mc-modal-close" onclick="closeModal('reserve-modal')">✕</button>
             </div>
-            <div>
-                <h4>Servicios</h4>
-                <ul class="mc-footer-links">
-                    <li><a href="#catalogo">Lavadoras reacondicionadas</a></li>
-                    <li><a href="#contacto">Reparación de averías</a></li>
-                    <li><a href="#ventajas">Servicio técnico</a></li>
-                    <li><a href="#contacto">Placas electrónicas</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4>Contacto</h4>
-                <ul class="mc-footer-links">
-                    <li><a href="tel:+34965700947"><i class="fa-solid fa-phone" style="margin-right:.4rem"></i> 965 70 09 47</a></li>
-                    <li><a href="mailto:info@misterclima.es"><i class="fa-solid fa-envelope" style="margin-right:.4rem"></i> info@misterclima.es</a></li>
-                    <li><i class="fa-solid fa-location-dot" style="margin-right:.4rem"></i> C/ Rafael Alberti 8, Almoradí (Alicante)</li>
-                    <li><i class="fa-solid fa-clock" style="margin-right:.4rem"></i> Lun-Vie 9:00 - 18:00</li>
-                </ul>
-            </div>
-        </div>
-        <div class="mc-footer-bottom">
-            <p>© {{ date('Y') }} Mister Clima S.L. Todos los derechos reservados. | <a href="{{ url('/aviso-legal') }}" style="color:var(--mc-text-muted);text-decoration:underline">Aviso Legal</a> | <a href="{{ url('/privacidad') }}" style="color:var(--mc-text-muted);text-decoration:underline">Privacidad</a> | <a href="{{ url('/cookies') }}" style="color:var(--mc-text-muted);text-decoration:underline">Cookies</a> | <a href="{{ url('/admin') }}" style="color:var(--mc-text-muted);text-decoration:underline">Acceso Administración</a></p>
-        </div>
-    </div>
-</footer>
+            <div class="mc-modal-body">
+                <div id="reserve-gallery-area" style="margin-bottom:1.25rem"></div>
+                <div id="reserve-product-info" style="margin-bottom:1.25rem"></div>
+                <p class="mc-form-error" id="reserve-error"></p>
 
-<!-- ================================================================
-     RESERVE & HYBRID CHECKOUT MODAL
-     ================================================================ -->
-<div class="mc-modal-overlay" id="reserve-modal">
-    <div class="mc-modal" style="max-width:640px">
-        <div class="mc-modal-header">
-            <h3><i class="fa-solid fa-cart-shopping"></i> Ficha y Opciones de Compra</h3>
-            <button class="mc-modal-close" onclick="closeModal('reserve-modal')">✕</button>
-        </div>
-        <div class="mc-modal-body">
-            <!-- Galería de fotos reales -->
-            <div id="reserve-gallery-area" style="margin-bottom:1.25rem"></div>
-
-            <!-- Detalles y Especificaciones -->
-            <div id="reserve-product-info" style="margin-bottom:1.25rem"></div>
-
-            <p class="mc-form-error" id="reserve-error"></p>
-
-            <!-- OPCIÓN 1: RESERVA 48H -->
-            <div style="margin-bottom:1.25rem;padding:1rem;background:var(--mc-bg-alt);border-radius:var(--mc-radius);border:1px solid var(--mc-border)">
-                <h4 style="font-size:1rem;margin-bottom:.35rem;color:var(--mc-primary)"><i class="fa-solid fa-calendar-check"></i> Opción 1: Reserva Gratis 48 Horas</h4>
-                <p style="font-size:.85rem;color:var(--mc-text-secondary);margin-bottom:.75rem">Guarda el producto a tu nombre sin poner tarjeta. Te llamamos o nos escribes por WhatsApp para confirmar.</p>
-                <button class="mc-btn mc-btn-accent mc-btn-block" id="btn-confirm-reserve">
-                    <i class="fa-solid fa-calendar-check"></i> Confirmar Reserva 48h Gratis
-                </button>
-                <div id="reserve-whatsapp-container" style="display:none;margin-top:1rem"></div>
-            </div>
-
-            <!-- OPCIÓN 2: COMPRA DIRECTA ONLINE -->
-            <div style="padding:1rem;background:var(--mc-surface);border-radius:var(--mc-radius);border:1.5px solid var(--mc-primary)">
-                <h4 style="font-size:1rem;margin-bottom:.35rem;color:var(--mc-text)"><i class="fa-solid fa-truck-ramp-box"></i> Opción 2: Compra Directa con Envío a Domicilio</h4>
-                <p style="font-size:.85rem;color:var(--mc-text-secondary);margin-bottom:1rem">Compra online con tarjeta o paga al recibir tu lavadora en casa. Te la entregamos e instalamos en Alicante o Vega Baja.</p>
-
-                <form id="buy-order-form">
-                    <div class="mc-form-row" style="margin-bottom:.75rem">
-                        <div class="mc-form-group">
-                            <label class="mc-label">Tu Nombre *</label>
-                            <input class="mc-input" type="text" name="cliente_nombre" placeholder="Ej: María García" required>
-                        </div>
-                        <div class="mc-form-group">
-                            <label class="mc-label">Teléfono *</label>
-                            <input class="mc-input" type="tel" name="cliente_telefono" placeholder="Ej: 600 123 456" required>
-                        </div>
-                    </div>
-                    <div class="mc-form-group" style="margin-bottom:.75rem">
-                        <label class="mc-label">Dirección Completa de Entrega *</label>
-                        <input class="mc-input" type="text" name="cliente_direccion" placeholder="Calle, número, piso y puerta" required>
-                    </div>
-                    <div class="mc-form-row" style="margin-bottom:.75rem">
-                        <div class="mc-form-group">
-                            <label class="mc-label">Localidad</label>
-                            <input class="mc-input" type="text" name="cliente_localidad" placeholder="Ej: Almoradí / Torrevieja">
-                        </div>
-                        <div class="mc-form-group">
-                            <label class="mc-label">Método de Pago *</label>
-                            <select class="mc-select" name="metodo_pago" required>
-                                <option value="stripe">Tarjeta (pago online)</option>
-                                <option value="efectivo">Pago al repartidor en mano</option>
-                            </select>
-                        </div>
-                    </div>
-                    <p class="mc-form-error" id="buy-order-error"></p>
-                    <button type="submit" class="mc-btn mc-btn-primary mc-btn-block" style="margin-top:.5rem">
-                        <i class="fa-solid fa-credit-card"></i> Confirmar Compra y Envío
+                <!-- OPCIÓN 1: RESERVA 48H -->
+                <div style="margin-bottom:1.25rem;padding:1rem;background:var(--mc-bg-alt);border-radius:var(--mc-radius);border:1px solid var(--mc-border)">
+                    <h4 style="font-size:1rem;margin-bottom:.35rem;color:var(--mc-primary)"><i class="fa-solid fa-calendar-check"></i> Opción 1: Reserva Gratis 48 Horas</h4>
+                    <p style="font-size:.85rem;color:var(--mc-text-secondary);margin-bottom:.75rem">Guarda el producto a tu nombre sin poner tarjeta. Te llamamos o nos escribes por WhatsApp para confirmar.</p>
+                    <button class="mc-btn mc-btn-accent mc-btn-block" id="btn-confirm-reserve">
+                        <i class="fa-solid fa-calendar-check"></i> Confirmar Reserva 48h Gratis
                     </button>
-                </form>
-                <div id="buy-order-result" style="display:none;margin-top:1rem"></div>
+                    <div id="reserve-whatsapp-container" style="display:none;margin-top:1rem"></div>
+                </div>
+
+                <!-- OPCIÓN 2: COMPRA DIRECTA ONLINE -->
+                <div style="padding:1rem;background:var(--mc-surface);border-radius:var(--mc-radius);border:1.5px solid var(--mc-primary)">
+                    <h4 style="font-size:1rem;margin-bottom:.35rem;color:var(--mc-text)"><i class="fa-solid fa-truck-ramp-box"></i> Opción 2: Compra Directa con Envío a Domicilio</h4>
+                    <p style="font-size:.85rem;color:var(--mc-text-secondary);margin-bottom:1rem">Compra online con tarjeta o paga al recibir tu lavadora en casa. Te la entregamos e instalamos en Alicante o Vega Baja.</p>
+
+                    <form id="buy-order-form">
+                        <div class="mc-form-row" style="margin-bottom:.75rem">
+                            <div class="mc-form-group">
+                                <label class="mc-label">Tu Nombre *</label>
+                                <input class="mc-input" type="text" name="cliente_nombre" placeholder="Ej: María García" required>
+                            </div>
+                            <div class="mc-form-group">
+                                <label class="mc-label">Teléfono *</label>
+                                <input class="mc-input" type="tel" name="cliente_telefono" placeholder="Ej: 600 123 456" required>
+                            </div>
+                        </div>
+                        <div class="mc-form-group" style="margin-bottom:.75rem">
+                            <label class="mc-label">Dirección Completa de Entrega *</label>
+                            <input class="mc-input" type="text" name="cliente_direccion" placeholder="Calle, número, piso y puerta" required>
+                        </div>
+                        <div class="mc-form-row" style="margin-bottom:.75rem">
+                            <div class="mc-form-group">
+                                <label class="mc-label">Localidad</label>
+                                <input class="mc-input" type="text" name="cliente_localidad" placeholder="Ej: Almoradí / Torrevieja">
+                            </div>
+                            <div class="mc-form-group">
+                                <label class="mc-label">Método de Pago *</label>
+                                <select class="mc-select" name="metodo_pago" required>
+                                    <option value="stripe">Tarjeta (pago online)</option>
+                                    <option value="efectivo">Pago al repartidor en mano</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="mc-form-error" id="buy-order-error"></p>
+                        <button type="submit" class="mc-btn mc-btn-primary mc-btn-block" style="margin-top:.5rem">
+                            <i class="fa-solid fa-credit-card"></i> Confirmar Compra y Envío
+                        </button>
+                    </form>
+                    <div id="buy-order-result" style="display:none;margin-top:1rem"></div>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
 </body>
 </html>
