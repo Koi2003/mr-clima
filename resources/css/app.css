@@ -2948,3 +2948,93 @@ details.hy-faq-item[open] summary::after { content: "−"; }
   .hy-app-selector { grid-template-columns: repeat(2, 1fr); }
   .hy-form-row-2 { grid-template-columns: 1fr; }
 }
+
+/* Estado automático «Próximamente online» cuando el inventario está vacío */
+.hy-coming-soon {
+  background: var(--hy-surface);
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  padding: 1.35rem;
+}
+.hy-coming-soon-wide {
+  grid-column: 1 / -1;
+  padding: 2rem;
+}
+.hy-cs-badge {
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
+  background: var(--hy-petrol-soft);
+  border: 1px solid var(--hy-petrol);
+  border-radius: var(--hy-radius-sm);
+  color: var(--hy-petrol);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.65rem;
+}
+.hy-cs-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--hy-text);
+  margin-bottom: 0.45rem;
+  line-height: 1.25;
+}
+.hy-cs-text {
+  font-size: 0.88rem;
+  color: var(--hy-text-sec);
+  margin-bottom: 0.9rem;
+  line-height: 1.55;
+  max-width: 62ch;
+}
+.hy-cs-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.82rem;
+  color: var(--hy-text-sec);
+}
+.hy-cs-list li::before {
+  content: "✓";
+  color: var(--hy-success);
+  font-weight: 800;
+  margin-right: 0.45rem;
+}
+.hy-cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.hy-cs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0 0.95rem;
+  border-radius: var(--hy-radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background var(--hy-transition), border-color var(--hy-transition), color var(--hy-transition);
+}
+.hy-cs-btn-primary {
+  background: #BC4A1F;
+  border: 1px solid #BC4A1F;
+  color: #fff;
+}
+.hy-cs-btn-primary:hover {
+  background: #9C3A15;
+  border-color: #9C3A15;
+  color: #fff;
+}
+.hy-cs-btn-outline {
+  background: transparent;
+  border: 1px solid var(--hy-border-strong);
+  color: var(--hy-text);
+}
+.hy-cs-btn-outline:hover {
+  border-color: var(--hy-primary);
+  color: var(--hy-primary);
+}

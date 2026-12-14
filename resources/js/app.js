@@ -238,6 +238,7 @@ let adminPagePedidos = 1;
 
 async function loadMiniShowcase(cond = selectedShowcaseCondicion) {
   const container = document.getElementById('hy-mini-showcase');
+  const miniTabs = document.getElementById('hy-mini-tabs');
   if (!container) return;
 
   selectedShowcaseCondicion = cond || '';
@@ -251,9 +252,38 @@ async function loadMiniShowcase(cond = selectedShowcaseCondicion) {
 
   const items = json.data.slice(0, 3);
   if (items.length === 0) {
-    container.innerHTML = '<div class="mc-empty" style="padding:1.25rem"><p style="font-size:.85rem">No hay unidades disponibles en esta categoría ahora mismo.</p></div>';
+    if (selectedShowcaseCondicion === '') {
+      if (miniTabs) miniTabs.style.display = 'none';
+      container.innerHTML = `
+        <div class="hy-coming-soon">
+          <span class="hy-cs-badge">Próximamente online</span>
+          <h3 class="hy-cs-title">Estamos subiendo las fotos de nuestro stock real</h3>
+          <p class="hy-cs-text">
+            Tenemos lavadoras reacondicionadas revisadas en taller y unidades nuevas disponibles en tienda (C/ Rafael Alberti, 8). Consúltanos qué modelos tenemos hoy mismo.
+          </p>
+          <ul class="hy-cs-list">
+            <li>Revisadas y probadas con carga en taller</li>
+            <li>Factura y garantía por escrito</li>
+            <li>Entrega e instalación en Almoradí y Vega Baja</li>
+          </ul>
+          <div class="hy-cs-actions">
+            <a href="https://wa.me/34685949486?text=Hola%20Mr.%20Clima,%20me%20gustar%C3%ADa%20consultar%20qu%C3%A9%20lavadoras%20ten%C3%A9is%20disponibles%20ahora%20mismo." target="_blank" rel="noopener" class="hy-cs-btn hy-cs-btn-primary">
+              <i class="fa-brands fa-whatsapp"></i> Consultar stock por WhatsApp
+            </a>
+            <a href="tel:+34965700947" class="hy-cs-btn hy-cs-btn-outline">
+              Llamar: 965 70 09 47
+            </a>
+          </div>
+        </div>
+      `;
+    } else {
+      if (miniTabs) miniTabs.style.display = '';
+      container.innerHTML = '<div class="mc-empty" style="padding:1.25rem"><p style="font-size:.85rem">No hay unidades disponibles en esta categoría ahora mismo.</p></div>';
+    }
     return;
   }
+
+  if (miniTabs) miniTabs.style.display = '';
 
   container.innerHTML = items.map(p => {
     catalogProductsMap[p.id] = p;
@@ -293,6 +323,8 @@ async function loadMiniShowcase(cond = selectedShowcaseCondicion) {
 async function loadCatalog(page = 1) {
   const grid = document.getElementById('products-grid');
   const paginationEl = document.getElementById('catalog-pagination');
+  const catPills = document.getElementById('hy-cat-pills');
+  const catFilters = document.querySelector('.hy-catalog-filters');
   if (!grid) return;
 
   grid.innerHTML = '<div class="mc-empty"><div class="mc-spinner"></div><p style="margin-top:1rem">Cargando catálogo...</p></div>';
@@ -300,6 +332,7 @@ async function loadCatalog(page = 1) {
   const params = new URLSearchParams();
   const marca = document.getElementById('filter-marca')?.value;
   const precioMax = document.getElementById('filter-precio')?.value;
+  const hasFilters = Boolean(marca || precioMax || selectedCatalogCondicion);
   if (marca) params.set('marca', marca);
   if (precioMax) params.set('precio_max', precioMax);
   if (selectedCatalogCondicion) params.set('condicion', selectedCatalogCondicion);
@@ -317,10 +350,37 @@ async function loadCatalog(page = 1) {
   catalogMeta = json.meta;
 
   if (json.data.length === 0) {
-    grid.innerHTML = '<div class="mc-empty"><div class="mc-empty-icon"><i class="fa-solid fa-magnifying-glass" style="font-size:2.5rem;color:var(--mc-text-muted)"></i></div><p style="margin-top:1rem">No se encontraron lavadoras con esos filtros</p></div>';
     if (paginationEl) paginationEl.innerHTML = '';
+    if (!hasFilters) {
+      if (catPills) catPills.style.display = 'none';
+      if (catFilters) catFilters.style.display = 'none';
+      grid.innerHTML = `
+        <div class="hy-coming-soon hy-coming-soon-wide">
+          <span class="hy-cs-badge">Próximamente online</span>
+          <h3 class="hy-cs-title">Catálogo online con reserva gratuita 48 h — Próximamente</h3>
+          <p class="hy-cs-text">
+            Estamos preparando las fichas técnicas y fotografías reales de cada unidad única revisada en nuestro taller. Mientras tanto, puedes pasarte por nuestra tienda en Almoradí o consultarnos directamente qué lavadoras tenemos listas para entregar hoy.
+          </p>
+          <div class="hy-cs-actions">
+            <a href="https://wa.me/34685949486?text=Hola%20Mr.%20Clima,%20me%20gustar%C3%ADa%20consultar%20el%20stock%20actual%20de%20lavadoras." target="_blank" rel="noopener" class="hy-cs-btn hy-cs-btn-primary">
+              <i class="fa-brands fa-whatsapp"></i> Consultar modelos por WhatsApp
+            </a>
+            <a href="tel:+34965700947" class="hy-cs-btn hy-cs-btn-outline">
+              Llamar al taller: 965 70 09 47
+            </a>
+          </div>
+        </div>
+      `;
+    } else {
+      if (catPills) catPills.style.display = '';
+      if (catFilters) catFilters.style.display = '';
+      grid.innerHTML = '<div class="mc-empty"><div class="mc-empty-icon"><i class="fa-solid fa-magnifying-glass" style="font-size:2.5rem;color:var(--mc-text-muted)"></i></div><p style="margin-top:1rem">No se encontraron lavadoras con esos filtros</p></div>';
+    }
     return;
   }
+
+  if (catPills) catPills.style.display = '';
+  if (catFilters) catFilters.style.display = '';
 
   grid.innerHTML = json.data.map(p => {
     catalogProductsMap[p.id] = p;
