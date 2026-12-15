@@ -82,19 +82,6 @@
 </head>
 <body class="hy-page">
 
-    <!-- Subcabecera sobria con datos físicos del taller -->
-    <div class="hy-utility-strip">
-        <div class="mc-container hy-utility-inner">
-            <ul class="hy-utility-list">
-                <li>Taller físico en <strong>C/ Rafael Alberti, 8 — Almoradí</strong></li>
-                <li>Horario: <strong>L-V 9:30 a 20:00 h</strong></li>
-                <li><strong>Más de 25 años</strong> en la Vega Baja</li>
-                <li>Garantía oficial por escrito</li>
-            </ul>
-            <div>Mister Clima S.L. · CIF B53870739</div>
-        </div>
-    </div>
-
     <!-- Smart Navbar en una línea -->
     <header class="hy-header" id="site-header">
         <div class="mc-container hy-header-inner">
@@ -130,45 +117,59 @@
     </header>
 
     <main>
-        <!-- Portada Híbrida Editorial: Izquierda Taller / Derecha Exposición de Lavadoras -->
+        <!-- Portada Limpia: Foco único en Asistencia Técnica arriba -->
         <section class="hy-hero" id="asistencia">
-            <div class="mc-container hy-grid">
+            <div class="mc-container hy-hero-clean">
 
-                <!-- MITAD IZQUIERDA: SERVICIO TÉCNICO A DOMICILIO -->
-                <div class="hy-col-repair">
-                    <div class="hy-kicker">Taller oficial multimarca · Más de 25 años en la Vega Baja</div>
+                <!-- IZQUIERDA: MENSAJE CLARO Y CREDENCIALES REALES -->
+                <div class="hy-hero-copy">
+                    <div class="hy-kicker">Taller oficial multimarca · Almoradí y Vega Baja</div>
                     <h1>Arreglamos tu electrodoméstico. Y si no te compensa, te lo decimos claro.</h1>
                     <p class="hy-lead-copy">
-                        Diagnosticamos averías mecánicas y reparamos placas electrónicas en taller propio, tanto en gama blanca doméstica como en hostelería.
+                        Reparamos averías mecánicas y placas electrónicas en taller propio, para hogar y hostelería.
                     </p>
 
-                    <span class="hy-step-label">1. ¿Qué aparato necesitas revisar?</span>
-                    <div class="hy-app-selector" id="hy-apps" role="group" aria-label="Tipo de aparato">
-                        <button type="button" class="hy-app-choice active" data-aparato="lavadora" data-label="Lavadora">Lavadora</button>
-                        <button type="button" class="hy-app-choice" data-aparato="aire_acondicionado" data-label="Aire acondicionado">Aire Acond.</button>
-                        <button type="button" class="hy-app-choice" data-aparato="frigorifico" data-label="Frigorífico">Frigorífico</button>
-                        <button type="button" class="hy-app-choice" data-aparato="caldera" data-label="Caldera o termo">Caldera / Termo</button>
-                        <button type="button" class="hy-app-choice" data-aparato="placa_electronica" data-label="Placa electrónica">Placa electrónica</button>
-                        <button type="button" class="hy-app-choice" data-aparato="hosteleria" data-label="Gama hostelería">Hostelería / Comercial</button>
-                    </div>
+                    <ul class="hy-trust-list">
+                        <li><strong>SAT Oficial:</strong> Hisense, Newpol, Corberó, Orbegozo, Vestel, EAS Electric e Icecool</li>
+                        <li><strong>Laboratorio propio</strong> de reparación de placas electrónicas</li>
+                        <li><strong>Más de 25 años</strong> en C/ Rafael Alberti, 8 (L-V de 9:30 a 20:00 h)</li>
+                    </ul>
 
-                    <span class="hy-step-label">2. Síntoma frecuente (opcional, rellena el aviso)</span>
-                    <div class="hy-symptom-row" id="hy-symptoms">
-                        <button type="button" class="hy-symptom-chip" data-text="No desagua y deja la ropa con agua">No desagua</button>
-                        <button type="button" class="hy-symptom-chip" data-text="Hace ruido fuerte al centrifugar">Ruido al centrifugar</button>
-                        <button type="button" class="hy-symptom-chip" data-text="No enciende o salta el diferencial (posible placa / módulo)">No enciende / Salta luz</button>
-                        <button type="button" class="hy-symptom-chip" data-text="El aparato no enfría o congela poco">No enfría</button>
-                        <button type="button" class="hy-symptom-chip" data-text="Fallo de placa electrónica: código de error en pantalla">Error en pantalla / Placa</button>
-                        <button type="button" class="hy-symptom-chip" data-text="Pierde agua o gotea por debajo">Pierde agua</button>
+                    <div class="hy-hero-actions">
+                        <a href="tel:+34965700947" class="hy-cs-btn hy-cs-btn-outline">
+                            Llamar al taller: 965 70 09 47
+                        </a>
+                        <a href="#catalogo-completo" class="hy-hero-link">
+                            Ver lavadoras disponibles ↓
+                        </a>
                     </div>
+                </div>
 
+                <!-- DERECHA: FORMULARIO COMPACTO VISIBLE COMPLETO -->
+                <div class="hy-hero-form-wrap">
                     <form class="hy-repair-form" id="contact-form">
-                        <input type="hidden" name="tipo_aparato" id="form-tipo-aparato" value="lavadora">
+                        <div class="hy-form-head">
+                            <h2>Te llamamos gratis</h2>
+                            <p>Cuéntanos qué aparato falla y te respondemos desde el taller.</p>
+                        </div>
 
                         <!-- Trampa anti-bots (honeypot): oculta visualmente y fuera del tabulador -->
                         <div class="mc-hp-field" aria-hidden="true">
                             <label for="hy-website">Sitio web</label>
                             <input type="text" id="hy-website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="hy-field-group">
+                            <label for="form-tipo-aparato">¿Qué aparato necesitas revisar? *</label>
+                            <select id="form-tipo-aparato" name="tipo_aparato" class="hy-select" required>
+                                <option value="lavadora">Lavadora</option>
+                                <option value="aire_acondicionado">Aire acondicionado</option>
+                                <option value="frigorifico">Frigorífico / Congelador</option>
+                                <option value="caldera">Caldera / Termo</option>
+                                <option value="placa_electronica">Placa electrónica</option>
+                                <option value="hosteleria">Maquinaria de hostelería / Comercial</option>
+                                <option value="otro">Otro electrodoméstico</option>
+                            </select>
                         </div>
 
                         <div class="hy-form-row-2">
@@ -178,85 +179,36 @@
                                 <span class="mc-form-error" id="err-cliente_nombre"></span>
                             </div>
                             <div class="hy-field-group">
-                                <label for="cliente_telefono">Teléfono de contacto *</label>
+                                <label for="cliente_telefono">Teléfono *</label>
                                 <input id="cliente_telefono" name="cliente_telefono" type="tel" required placeholder="Ej. 600 123 456">
                                 <span class="mc-form-error" id="err-cliente_telefono"></span>
                             </div>
                         </div>
 
                         <div class="hy-field-group">
-                            <label for="descripcion_averia">¿Qué le ocurre al aparato? *</label>
-                            <textarea id="descripcion_averia" name="descripcion_averia" required placeholder="Avería en Lavadora: cuéntanos brevemente qué fallo notas o la marca..."></textarea>
+                            <label for="descripcion_averia">¿Qué le ocurre? *</label>
+                            <textarea id="descripcion_averia" name="descripcion_averia" rows="2" required placeholder="Avería en Lavadora: cuéntanos brevemente qué fallo notas o la marca..."></textarea>
                             <span class="mc-form-error" id="err-descripcion_averia"></span>
                         </div>
 
-                        <div class="mc-checkbox-row" style="margin-bottom:.75rem">
+                        <div class="mc-checkbox-row" style="margin-bottom:.65rem">
                             <input type="checkbox" id="politica_privacidad" required checked>
                             <label for="politica_privacidad">Acepto que me contacte Mister Clima S.L. para resolver mi consulta, conforme a la <a href="{{ url('/privacidad') }}" target="_blank">Política de Privacidad</a>.</label>
                         </div>
 
                         <div id="contact-errors"></div>
-                        <div id="contact-success" style="display:none;margin-bottom:.75rem" class="mc-form-success"></div>
+                        <div id="contact-success" style="display:none;margin-bottom:.65rem" class="mc-form-success"></div>
 
                         <button type="submit" class="hy-btn-primary-cta">
                             Enviar aviso y que me llamen gratis
                         </button>
+
+                        <div class="hy-form-footnote">
+                            Presupuesto previo · Sin intermediarios · Garantía por escrito
+                        </div>
                     </form>
-
-                    <div class="hy-repair-guarantees">
-                        <span>Presupuesto previo sin sorpresas</span>
-                        <span>Atención directa sin call centers</span>
-                        <span>Garantía por escrito</span>
-                    </div>
                 </div>
 
-                <!-- MITAD DERECHA: EXPOSICIÓN DE LAVADORAS EN TIEMPO REAL -->
-                <div class="hy-col-shop">
-                    <div>
-                        <div class="hy-kicker hy-kicker-shop">Exposición en C/ Rafael Alberti, 8 · Almoradí</div>
-                        <div class="hy-shop-head">
-                            <h2>Lavadoras listas para entregar</h2>
-                        </div>
-                        <p class="hy-lead-copy" style="margin-bottom:1rem;">
-                            Unidades reacondicionadas revisadas pieza a pieza en nuestro taller y lavadoras nuevas de fábrica. Resérvala 48 h gratis para verla en tienda o pídela con envío a casa.
-                        </p>
-
-                        <div class="hy-stock-pill-filter" id="hy-mini-tabs">
-                            <button type="button" class="hy-mini-tab active" data-cond="">Destacadas en stock</button>
-                            <button type="button" class="hy-mini-tab" data-cond="reacondicionado">Reacondicionadas taller</button>
-                            <button type="button" class="hy-mini-tab" data-cond="nuevo">Nuevas de fábrica</button>
-                        </div>
-
-                        <div class="hy-showcase-stack" id="hy-mini-showcase">
-                            <div class="mc-empty" style="padding:1.5rem 1rem">
-                                <div class="mc-spinner"></div>
-                                <p style="margin-top:.75rem;font-size:.85rem">Consultando stock real del taller...</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="hy-shop-footer-bar">
-                        <a href="#catalogo-completo" class="hy-link-catalog">
-                            Ver catálogo completo y filtrar por marca o precio ↓
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Franja SAT Oficial y Laboratorio Electrónico -->
-        <section class="hy-sat-strip" aria-label="Acreditaciones y marcas oficiales">
-            <div class="mc-container hy-sat-inner">
-                <div class="hy-sat-item">
-                    <span class="hy-sat-badge">SAT Oficial</span>
-                    <span class="hy-sat-brands"><strong>Hisense · Newpol · Corberó · Orbegozo · Vestel · EAS Electric · Icecool</strong></span>
-                </div>
-                <div class="hy-sat-divider"></div>
-                <div class="hy-sat-item">
-                    <span class="hy-sat-badge hy-sat-badge-chip">Taller Propio</span>
-                    <span class="hy-sat-brands">Laboratorio de <strong>placas electrónicas</strong> · Servicio multimarca: <em>Bosch, Balay, Samsung, LG, Teka...</em></span>
-                </div>
             </div>
         </section>
 
@@ -365,21 +317,6 @@
                         <div class="hy-step-num">Paso 03</div>
                         <h3>Reparación o sustitución rápida</h3>
                         <p>Si decides arreglarlo, queda cubierto con garantía por escrito. Y si prefieres cambiar de lavadora, te llevamos una revisada o nueva de nuestra tienda.</p>
-                    </div>
-                </div>
-
-                <div class="hy-workshop-features">
-                    <div class="hy-wf-card">
-                        <h4>Más de 25 años en Almoradí</h4>
-                        <p>Negocio consolidado con taller abierto al público en C/ Rafael Alberti, 8. Atención directa de 9:30 a 20:00 h, sin intermediarios ni aseguradoras.</p>
-                    </div>
-                    <div class="hy-wf-card">
-                        <h4>Laboratorio de placas electrónicas</h4>
-                        <p>Diagnosticamos y reparamos pistas, soldaduras y circuitos integrados para salvar aparatos que otros dan por inservibles.</p>
-                    </div>
-                    <div class="hy-wf-card">
-                        <h4>Gama blanca y hostelería</h4>
-                        <p>Especialistas en lavadoras, frío y climatización doméstica, y maquinaria para bares, restaurantes y comercios de la Vega Baja.</p>
                     </div>
                 </div>
             </div>

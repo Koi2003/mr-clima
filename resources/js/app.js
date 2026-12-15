@@ -1705,14 +1705,23 @@ async function downloadInformeCsv(empleadoId) {
 
 function initServiceSelector() {
   const textarea = document.getElementById('descripcion_averia');
+  const select = document.getElementById('form-tipo-aparato');
+
+  if (select && select.tagName === 'SELECT') {
+    select.addEventListener('change', () => {
+      const label = select.options[select.selectedIndex]?.text || 'tu aparato';
+      if (textarea) {
+        textarea.placeholder = `Avería en ${label}: cuéntanos brevemente qué fallo notas o la marca...`;
+      }
+    });
+  }
 
   document.querySelectorAll('.mc-service-btn, .hy-app-choice').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.mc-service-btn, .hy-app-choice').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const aparato = btn.dataset.aparato;
-      const input = document.getElementById('form-tipo-aparato');
-      if (input && aparato) input.value = aparato;
+      if (select && aparato) select.value = aparato;
       if (textarea && btn.dataset.label) {
         textarea.placeholder = `Avería en ${btn.dataset.label}: cuéntanos brevemente qué fallo notas o la marca...`;
       }
