@@ -2468,7 +2468,7 @@ body.hy-page section[id] {
 
 .hy-catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.25rem;
 }
 .hy-prod-card {
@@ -3045,7 +3045,12 @@ details.hy-faq-item[open] summary::after { content: "−"; }
   grid-template-columns: 1.08fr 0.92fr;
   gap: 3rem;
   align-items: center;
-  padding: 2.75rem 0 3.25rem;
+  padding-top: 2.75rem;
+  padding-bottom: 3.25rem;
+}
+.hy-hero-copy,
+.hy-hero-form-wrap {
+  min-width: 0;
 }
 .hy-hero-copy h1 {
   font-size: clamp(1.85rem, 3vw, 2.5rem);
@@ -3145,7 +3150,28 @@ details.hy-faq-item[open] summary::after { content: "−"; }
 @media (max-width: 960px) {
   .hy-hero-clean {
     grid-template-columns: 1fr;
-    padding: 2rem 0 2.5rem;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
     gap: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hy-header-inner {
+    gap: 0.5rem;
+  }
+  .hy-logo-wrap img {
+    height: 30px;
+  }
+  .hy-wa-btn {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.82rem;
+    gap: 0.35rem;
+  }
+  .hy-workshop-showcase {
+    padding: 1.15rem;
+  }
+  .hy-ws-stat strong {
+    font-size: 1.05rem;
   }
 }
